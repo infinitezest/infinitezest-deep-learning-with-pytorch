@@ -7801,15 +7801,18 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Fine-Tuning-and-Transfer-Learning-with-an-Image-Classification-Model">Fine-Tuning and Transfer Learning with an Image Classification Model<a class="anchor-link" href="#Fine-Tuning-and-Transfer-Learning-with-an-Image-Classification-Model">¶</a></h1><p><br/><br/></p>
-<!--latex \vspace{1em} latex-->
-<h1 id="Author:-Ram-Mareddy">Author: Ram Mareddy<a class="anchor-link" href="#Author:-Ram-Mareddy">¶</a></h1><!--latex \vspace{28.0em} latex-->
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_center" data-mime-type="text/markdown">
+<div align="center">
+<h1>Fine-Tuning and Transfer Learning <br/> <!--latex \texorpdfstring{\protect\linebreak}{ } latex--> with an <br/> <!--latex \texorpdfstring{\protect\linebreak}{ } latex--> Image Classification Model</h1>
+<br/>
+<!--latex \vspace{1.2em} latex-->
+<h1 id="Ram-Mareddy">Ram Mareddy<a class="anchor-link" href="#Ram-Mareddy">¶</a></h1><!--latex \vspace{30.0em} latex-->
 <p><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
 <strong>Version: 0.95</strong></p>
 <p><em>Jupyter Notebook, PDF, and HTML file at:</em></p>
 <p><a href="https://github.com/infinitezest/infinitezest-deep-learning-with-pytorch">https://github.com/infinitezest/infinitezest-deep-learning-with-pytorch</a>
 <br/><br/></p>
+</div>
 </div>
 </div>
 </div>
@@ -7821,27 +7824,30 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
 <p><strong>Introduction</strong></p>
-<p>In this exercise, fine-tuning and transfer learning are performed with a pre-trained image classification model. The backbone (i.e. base model for this exercise) is MobileNetV3. This has been trained on the large ImageNet dataset of 1000 classes of images. MobileNet architecture lends itself to the resource constrained edge devices like mobile phones. Since ImageNet has 1000 classes (types/categories) of images, this image classification model outputs one of 1000 classes as a prediction when it performs inference on an image.</p>
+<p>In this exercise, fine-tuning and transfer learning are performed with a pre-trained image classification model. The backbone (i.e. base model for this exercise) is MobileNetV3. This has been trained on the large ImageNet dataset of 1000 classes of images. MobileNet architecture lends itself to the resource constrained edge devices like mobile phones. Since ImageNet has 1000 classes (types/categories) of images, this image classification model (the original backbone) outputs one of 1000 classes as a prediction when it performs inference on an image.</p>
 <p><strong>Transfer Learning</strong></p>
-<p>Transfer Learning implies transferring the learning the the backbone model has obtained from its own extensive training to a new problem in a related field. Our new problem is classifying the hand-written digits (0 through 9). These are images, but these classes (0 through 9) are not there in 1000 classes the original image was trained on. The learning that's in the parameters (weights and biases) of the backbone - e.g. recognizing edges, shapes, etc. of the image - is useful in recognizing the hand-written digits as wll (since these are also images). Training on top of these existing parameters (not initializing them with new random values at the start of the training) retains the original learning in training this new model. This is the essense of transfer learning.</p>
+<p>Transfer Learning implies transferring the learning the the backbone model has obtained from its own extensive training to a new problem in a related field. Our new problem to solve with this model is classifying the hand-written digits (0 through 9). These are images, but these classes (0 through 9) are not there in 1000 classes the original image was trained on. The learning that's in the parameters (weights and biases) of the backbone - for example, recognizing edges, shapes, etc. of an image - is useful in recognizing the hand-written digits as well (since these are also images). Training on top of these existing pre-trained parameters (not initializing them with new random values at the start of the training) retains the original learning in creating this new model. This is the essense of transfer learning.</p>
 <p><strong>Fine-Tuning</strong></p>
-<p>While transfer learning is the overall umbrella, fine-tuning is changing/adding specific training to a further area. So, in the MobileNetV3 backbone model, say you kept all the parameters (weights/biases) except classification layer unchanged by using requires_grad=False which would not let the optimizer change the parameter based on new gradient. We need a new final classification layer that spits out 10 probabilities for 10 classes (one for each digit) where the original had 1000 out features. This final layer is typically a Linear layer. On a second scenario, you might decide to change the weights in few more layers preceeding. In this case, you applied transfer learning to most of the features layers (transferred the weights as they were) and fine-tuned a few layers (training starts with their original weights as the starting point).</p>
+<p>While transfer learning is the overall umbrella, fine-tuning is changing/adding specific training to a specific area. So, in the MobileNetV3 backbone model, say you kept all the parameters (weights/biases) except for a new classification layer. These parameters can remain unchanged by setting requires_grad=False on them. This would not let the optimizer change the parameter based on a new gradient when trained with new digit images.</p>
+<p>We also need a new final classification layer that spits out 10 probabilities for 10 classes (one for each digit). The original architecture had 1000 out features for the final classification layer. This final layer is typically a Linear layer. We will try out three different fine-tuning scenarios. On a second scenario, you might decide to change the weights in few more layers preceeding. In this case, you applied transfer learning to most of the features layers (transferred the weights as they were from the original training) and fine-tuned a few layers (training also starts with their original weights as the starting point; not with random initialization as is done with brand-new training).</p>
 <p><strong>Scenarios/Options</strong></p>
 <p>In this exercise, multiple fine-tuning scenarios/options are considered:</p>
 <ol>
-<li>just train a new classification layer and keep everything else same</li>
-<li>train a new classification layer and a few features layers on top of their original parameters</li>
-<li>train the entire model, but start the training on top of the original parameters</li>
+<li>Just train a new classification layer and keep everything else same</li>
+<li>Train a new classification layer and a few features layers preceding it</li>
+<li>Train the entire model (all the layers), but start the new training on top of the original parameters</li>
 </ol>
 <p>So, all these three scenarios are trainsfer learning and fine-tuning. The new model created to recognize the hand-written digits is not being trained from scratch but retains the learning done by MobileNetV3 with its training on ImageNet dataset.</p>
 <p><strong>Flow of a Fine-Tuning Project</strong></p>
-<p><em>Understanding the Backbone</em>: Backbone is the base model used in fine-tuning. Here MobileNetV3 is used as the backbone, which is a pretrained model on TorchVision. Sections II and III look at the models from TorchVision and specifically the architecture of MobileNetV3, including adjusting the model architecture to suit fine-tuning needs.</p>
-<p><em>Data for Fine-Tuning</em>: Then you need data for this fine-tuning exercise to adjust the backbone (the pretrained model). Here, MNIST digits dataset is used to convert the pretrained image classifier into digits classifier. Section IV discusses the fine-tuning scenario and options and the hand-written digits datasets available on TorchVision.</p>
-<p><em>Data Preparation</em>: Now that the data has been identified, it needs to be prepared for training (fine-tuning). Section V discusses splitting traning dataset into training and validation datasets. Once train, validation, and test datasets are made, appropriate transformations are applied to each dataset (original data was plain images, which need to be converted into Tensors for PyTorch training loop to work). And dataloaders are made from these dataset with appropriate batch size.</p>
-<p><em>Training Preparation</em>: Section VI talks about the training. Identifies the device to train the model (while CPU works, GPU - CUDA, MPS, etc - makes the training faster). Defines the loss function and optimizer to calculate the loss during each batch and calculate the gradients (which weight/bias is responsible for how much of the loss) and adjust the weights/biases for the next run of the training loop. Here a PyTorch Lightning inspired classes are used in the training (a trainer orchestrating / looping over the training and validation steps).</p>
-<p><em>Finetuning</em> Classes*: All the flow discussed here is put in 3 main classes (FinetuningDataModule, FinetuningModule, and FineTuningTrainer) for data preparation, model preparation, and training. There are also 3 support classes to help further: FinetuningWeights, TransformedDataset, and FinetuningAnalytics. These are discussed section VII.</p>
-<p><em>Fine-tuning Scenarios</em>: Training is run for 30 epochs each for the 3 fine-tuning scenarios mentioned above. For each, the training metrics, image grids showing the inference on random images from the test dataset, plots between loss and accuracy for each epoch are displayed and analyzed. This is in section VIII.</p>
-<p><em>Conclusion</em>: In the final section IX, the three approaches for fine-tuning are compared. Image grids show which images are getting wrong inference by all the models. This helps futher understand/debug the input datasets.</p>
+<p>Remainder of the discussion in this notebook organized as below:</p>
+<p><em>Imports</em>: Section I lists all the imports used in this notebook and the associated set of classes that perform data and model preparation and traning and validation and provide analytics. All the packages and classes used are briefly introduced and explained in one place.</p>
+<p><em>Understanding the Backbone</em>: Backbone is the base model used in fine-tuning. Here MobileNetV3 is used as the backbone, which is a pretrained model from TorchVision. Sections II and III look at the models from TorchVision and specifically the architecture of MobileNetV3, including adjusting the model architecture to suit fine-tuning needs.</p>
+<p><em>Data Preparation</em>: We need data (images and labels) to solve the new classification problem of identifying handwritten digits. This data is used for fine-tuning exercise to adjust the parameters in the backbone (the pretrained model).  Here MNIST digits dataset is used to convert the pretrained image classifier into digits classifier. Section IV discusses the hand-written digits datasets available on TorchVision.</p>
+<p>Now that the data has been identified, it needs to be prepared for training (fine-tuning). This section discusses splitting traning dataset into training and validation datasets. Once train, validation, and test datasets are made, appropriate transformations are applied to each dataset (original data was plain images, which need to be converted into Tensors for PyTorch training loop to work). And dataloaders are made from these datasets with appropriate batch size. The dataloaders feed batches of images to the training loop.</p>
+<p><em>Training Preparation</em>: Section V talks about the training. Identifies the device to train the model (while CPU works, GPU - CUDA, MPS, etc. - are needed to complete the training in a reasonble amount of time). Defines the loss function to calculate the loss during each batch and calculate the gradients (which weight/bias is responsible for how much of the loss) during the backpropagation. Optimizer adjusts the weights/biases before the next run of the training loop. Here a set of <code>PyTorch Lightning</code> inspired classes are used in the training (a trainer orchestrating / looping over the training and validation steps).</p>
+<p><em>Finetuning</em> Classes*: All the flow discussed here is put in 3 main classes (FinetuningDataModule, FinetuningModule, and FineTuningTrainer) for data preparation, model preparation, and training. There are also 3 support classes to help further: FinetuningWeights, TransformedDataset, and FinetuningAnalytics. These are discussed section VI.</p>
+<p><em>Fine-tuning Scenarios</em>: Training is run for 50 epochs each for the 3 fine-tuning scenarios mentioned above. For each, the training metrics, image grids showing the inference on random images from the test dataset, confusion matrices, plots between loss and accuracy for each epoch are displayed and analyzed. This is in section VII.</p>
+<p><em>Conclusion</em>: In the final section VIII, the three approaches for fine-tuning are compared. Image grids show which images are getting wrong inference by all the models. This helps futher understand/debug the input datasets.</p>
 </div>
 </div>
 </div>
@@ -7867,36 +7873,33 @@ a.anchor-link {
 <li><a href="#8-number-of-parameters">Number of Parameters</a></li>
 <li><a href="#9-turn-off-autograd-at-features-layers">Change Layers and Turn off Autograd</a></li>
 </ol>
-<h4 id="IV.-Fine-Tuning-Dat">IV. <a href="#iv-data-for-finetuning">Fine-Tuning Dat</a><a class="anchor-link" href="#IV.-Fine-Tuning-Dat">¶</a></h4><ol start="10">
-<li><a href="#10-finetuning-scenario">Fine-Tuning Scenario and options</a></li>
-<li><a href="#11-information-about-digits-datasets">Finetuning data (MNIST Digits Datasets)</a></li>
+<h4 id="IV.-Data-Preparation">IV. <a href="#iv-data-preparation">Data Preparation</a><a class="anchor-link" href="#IV.-Data-Preparation">¶</a></h4><ol start="10">
+<li><a href="#10-information-about-digits-datasets">Finetuning data (MNIST Digits Datasets)</a></li>
+<li><a href="#11-split-into-traning-and-validation-datasets">Split into Traning and Validation Datasets</a></li>
+<li><a href="#12-transformations-for-datasets">Transformations for Datasets</a></li>
+<li><a href="#13-apply-transformations-to-datasets">Apply Transformations to Datasets</a></li>
+<li><a href="#14-prepare-traning-and-validation-dataloaders">Prepare Dataloaders</a></li>
 </ol>
-<h4 id="V.-Data-Preparation">V. <a href="#v-data-preparation">Data Preparation</a><a class="anchor-link" href="#V.-Data-Preparation">¶</a></h4><ol start="12">
-<li><a href="#12-split-into-traning-and-validation-datasets">Split into Traning and Validation Datasets</a></li>
-<li><a href="#13-transformations-for-datasets">Transformations for Datasets</a></li>
-<li><a href="#14-apply-transformations-to-datasets">Apply Transformations to Datasets</a></li>
-<li><a href="#15-prepare-traning-and-validation-dataloaders">Prepare Dataloaders</a></li>
+<h4 id="V.-Training-Preparation">V. <a href="#v-training-preparation">Training Preparation</a><a class="anchor-link" href="#V.-Training-Preparation">¶</a></h4><ol start="15">
+<li><a href="#15-setup-device">Setup Device</a></li>
+<li><a href="#16-prepare-loss-function-and-optimizer">Prepare Loss Function and Optimizer</a></li>
+<li><a href="#17-fine-tuning-loop">Fine-Tuning Loop</a></li>
 </ol>
-<h4 id="VI.-Training-Preparation">VI. <a href="#vi-training-preparation">Training Preparation</a><a class="anchor-link" href="#VI.-Training-Preparation">¶</a></h4><ol start="16">
-<li><a href="#16-setup-device">Setup Device</a></li>
-<li><a href="#17-prepare-loss-function-and-optimizer">Prepare Loss Function and Optimizer</a></li>
-<li><a href="#18-fine-tuning-loop">Fine-Tuning Loop</a></li>
+<h4 id="VI.-Fine-Tuning-Classes">VI. <a href="#vi-fine-tuning-classes">Fine-Tuning Classes</a><a class="anchor-link" href="#VI.-Fine-Tuning-Classes">¶</a></h4><ol start="18">
+<li><a href="#18-finetuningweights">FinetuningWeights</a></li>
+<li><a href="#19-finetuningdatamodule">FinetuningDataModule</a></li>
+<li><a href="#20-transformeddataset">TransformedDataset</a></li>
+<li><a href="#21-finetuningmodule">FinetuningModule</a></li>
+<li><a href="#22-finetuningtrainer">FinetuningTrainer</a></li>
+<li><a href="#23-finetuninganalytics">FinetuningAnalytics</a></li>
 </ol>
-<h4 id="VII.-Fine-Tuning-Classes">VII. <a href="#vii-fine-tuning-classes">Fine-Tuning Classes</a><a class="anchor-link" href="#VII.-Fine-Tuning-Classes">¶</a></h4><ol start="19">
-<li><a href="#19-finetuningweights">FinetuningWeights</a></li>
-<li><a href="#20-finetuningdatamodule">FinetuningDataModule</a></li>
-<li><a href="#21-transformeddataset">TransformedDataset</a></li>
-<li><a href="#22-finetuningmodule">FinetuningModule</a></li>
-<li><a href="#23-finetuningtrainer">FinetuningTrainer</a></li>
-<li><a href="#24-finetuninganalytics">FinetuningAnalytics</a></li>
+<h4 id="VII.-Fine-Tuning-Scenarios">VII. <a href="#vii-fine-tuning-scenarios">Fine-Tuning Scenarios</a><a class="anchor-link" href="#VII.-Fine-Tuning-Scenarios">¶</a></h4><ol start="24">
+<li><a href="#24-scenario-1-fine-tuning-classifier">Scenario 1: Fine-Tuning Classifier</a></li>
+<li><a href="#25-scenario-2-fine-tuning-classifier-plus-a-few-layers">Scenario 2: Fine-Tuning Classifier plus a few Layers</a></li>
+<li><a href="#26-scenario-3-fine-tuning-the-entire-model">Scenario 3: Fine-Tuning the Entire Model</a></li>
 </ol>
-<h4 id="VIII.-Fine-Tuning-Scenarios">VIII. <a href="#viii-fine-tuning-scenarios">Fine-Tuning Scenarios</a><a class="anchor-link" href="#VIII.-Fine-Tuning-Scenarios">¶</a></h4><ol start="25">
-<li><a href="#25-scenario-1-fine-tuning-classifier">Scenario 1: Fine-Tuning Classifier</a></li>
-<li><a href="#26-scenario-2-fine-tuning-classifier-plus-a-few-layers">Scenario 2: Fine-Tuning Classifier plus a few Layers</a></li>
-<li><a href="#27-scenario-3-fine-tuning-the-entire-model">Scenario 3: Fine-Tuning the Entire Model</a></li>
-</ol>
-<h4 id="IX.-Conclusion">IX. <a href="#ix-conclusion">Conclusion</a><a class="anchor-link" href="#IX.-Conclusion">¶</a></h4><ol start="28">
-<li><a href="#28-compare-approaches">Compare Approaches</a></li>
+<h4 id="VIII.-Conclusion">VIII. <a href="#viii-conclusion">Conclusion</a><a class="anchor-link" href="#VIII.-Conclusion">¶</a></h4><ol start="27">
+<li><a href="#27-compare-approaches">Compare Approaches</a></li>
 </ol>
 </div>
 </div>
@@ -7908,13 +7911,15 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="I.-Imports-">I. Imports <a id="i-imports"></a><a class="anchor-link" href="#I.-Imports-">¶</a></h1><p>Here are the full list of module/library/class imports used in this exercise. They are arranged in a PyTorch-centric way, as opposed to standard way (where the Python imports come on top). The library imports fall into these sections:</p>
+<h1 id="I.-Imports-">I. Imports <a id="i-imports"></a><a class="anchor-link" href="#I.-Imports-">¶</a></h1><p>Here is the full list of module/library/class imports used in this exercise. They are arranged in a PyTorch-centric way, as opposed to standard way (where the Python imports come on top). This lists includes the packages used both in this Notebook and accompanying classes in the finetuning.py file.</p>
+<p>The library imports fall into these sections:</p>
 <ol>
 <li>Main PyTorch Libraries</li>
 <li>PyTorch Data Utilities</li>
 <li>Torchvision: Built-in Datasets and Transforms, Pretrained Models</li>
-<li>Data, Images</li>
-<li>Display, Plots</li>
+<li>Model Info</li>
+<li>Images and Data</li>
+<li>Display and Plots</li>
 <li>Python Modules/Classes</li>
 <li>Custom Library</li>
 </ol>
@@ -7922,61 +7927,8 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=8f6f7461">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
-<div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
-<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
-<div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Main PyTorch Libraries</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">optim</span>
-
-<span class="c1"># PyTorch Data utilities</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">random_split</span><span class="p">,</span> <span class="n">Subset</span>
-
-<span class="c1"># Torchvision: Built-in Datasets and Transforms, Pretrained Models</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.datasets</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">datasets</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.transforms.v2</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">T</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tv_models</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">torchinfo</span>
-
-<span class="c1"># Images, Data Manipulation</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
-<span class="c1"># Display, Plots</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm.auto</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">Markdown</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-
-<span class="c1"># Python Modules/Classes</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Sequence</span>
-
-<span class="c1"># Custom Library</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">finetuning</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">FinetuningWeights</span><span class="p">,</span>
-    <span class="n">FinetuningDataModule</span><span class="p">,</span>
-    <span class="n">TransformedDataset</span><span class="p">,</span>
-    <span class="n">FinetuningModule</span><span class="p">,</span>
-    <span class="n">FinetuningTrainer</span><span class="p">,</span>
-    <span class="n">FinetuningAnalytics</span><span class="p">,</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=5b6ce218">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=745942fd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7990,6 +7942,33 @@ a.anchor-link {
 <li><code>torch.nn</code>: nn stands for neural networks. So, here you will find classes like fully connected layers (Linear), convolutional layers (Conv2d), embedding layers (Embedding, EmbeddingBag), Transformer, MaxPool2d, activation functions (ReLU, Adam), loss functions (MSELoss, CrossEntropyLoss). Model architecture is built from a large set of fully implemented layers and other classes in this module.</li>
 <li><code>torch.optim</code>: Optimization classes like SGD, Adam, etc. are in this module.</li>
 </ul>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=8f6f7461">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Main PyTorch Libraries</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">optim</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=51e9eab8">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>1.2 PyTorch Data Utilities</strong></p>
 <p><code>torch.utils.data: Dataset, DataLoader, random_split, Subset</code></p>
 <p>Good, clean, plentiful of data, of course, is the most important ingradient in training a model. PyTorch provides some highly useful data utilities that are directly integrated into the training loop.</p>
@@ -8003,6 +7982,31 @@ a.anchor-link {
 <li><p><code>Subset</code>: This is derived class from Dataset made by random_split. It has a list of indices for the current need (e.g. training or validation) and will fetch that sample from the original dataset when asked (while iterating).</p>
 </li>
 </ul>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=94709fe6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># PyTorch Data utilities</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span><span class="p">,</span> <span class="n">DataLoader</span><span class="p">,</span> <span class="n">random_split</span><span class="p">,</span> <span class="n">Subset</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=089cfc30">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>1.3 TorchVision: Built-in Datasets and Transforms, Pretrained Models</strong></p>
 <p>TorchVision is a companion package for PyTorch for training vision models. It has built-in image datasets, various required or optional augmentation transforms, and several pretrained models.</p>
 <p><code>torchvision: datasets, transforms.v2, models</code></p>
@@ -8014,7 +8018,61 @@ a.anchor-link {
 <li><p><code>models</code>: Models with popular architectures are pretrained on large dataset (like ImageNet) and the weights are included with torchvision. Popular vision model implementations include: MobileNet (used here), ResNet, AlexNet, GoogLeNet, etc.</p>
 </li>
 </ul>
-<p><strong>1.4 Images and Data Manipulation</strong></p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=0a2115fe">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Torchvision: Built-in Datasets and Transforms, Pretrained Models</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.datasets</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">datasets</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.transforms.v2</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">T</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tv_models</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b86b4934">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>1.4 Model Info</strong></p>
+<p>There is powerful utility called <code>torchinfo</code> that provides detailed information about a model. This info includes architecture (what layers make up the model), input and output shapes at each layer, how much processing (Mult-Adds) happens at each layer, as well as the overall summary (total number of parameters, etc.)</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=4f78b65a">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Information about model architecture</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torchinfo</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d2f62daa">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>1.5 Images and Data</strong></p>
 <p><code>PIL.Image, numpy, pandas</code></p>
 <ul>
 <li><p><code>PIL.Image</code>: The images in the datasets used here are of type PIL (Pillow) Image. It's a standard modern image library in Python that is widely used.</p>
@@ -8024,7 +8082,34 @@ a.anchor-link {
 <li><p><code>pandas</code>: This is a popular data analysis library. The central class in this library - DataFrame: df - provides Excel-like functionality for analysis. It provides analyzed data for easy plotting with matplotlib.</p>
 </li>
 </ul>
-<p><strong>1.5 Display and Plots</strong></p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=5476e9e5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Raw Images and Data outside PyTorch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b5754102">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>1.6 Display and Plots</strong></p>
 <p><code>tqdm, display, Markdown, matplotlib</code></p>
 <ul>
 <li><p><code>tqdm</code>: During those long minutes/hours of training, <code>tqdm</code> provides the progress bar. Training model is repeatedly getting the inference for a batch of samples and adjust the weights. <code>tqdm</code> can be set up to show a progress bar about how many batches have been completed.</p>
@@ -8036,7 +8121,36 @@ a.anchor-link {
 <li><p><code>matplotlib</code>: Popular plotting library for python. Plots for loss-accuracy, comparing accuracy across models are rendered with matplotlib. Image grids (showing multiple images in a tabular fashion) are also done with matplotlib.</p>
 </li>
 </ul>
-<p><strong>1.6 Python Modules and Classes</strong></p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=63ef1cf5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Display, Plots</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm.auto</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">Markdown</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion_matrix</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1902faad">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>1.7 Python Modules and Classes</strong></p>
 <p><code>math, random, inspect</code></p>
 <ul>
 <li><p><code>math</code>: For various math functions.</p>
@@ -8046,7 +8160,38 @@ a.anchor-link {
 <li><p><code>inspect</code>: Introspection library. You can get the runtime info on Python objects, much more than built-in functions like dir(), type(), getattr(), etc.</p>
 </li>
 </ul>
-<p><strong>1.7 Custom Library</strong></p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f0eb6989">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Python Modules/Classes</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathvalidate</span><span class="w"> </span><span class="kn">import</span> <span class="n">sanitize_filename</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Sequence</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=27477b8c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>1.8 Custom Library</strong></p>
 <p><code>FinetuningWeights, FinetuningDataModule, TransformedDataset, FinetuningModule, FinetuningTrainer, FinetuningAnalytics</code></p>
 <p><code>FinetuningWeights</code>: Provides information about the dataset used for creating the weights for the model we use: mean, standard deviation, image size for the images in the dataset, etc.</p>
 <p><code>FinetuningDataModule</code>: The data functionality for this finetuning exercise is provided through this class. Downloading datasets, creating training, validation, and test datasets and dataloaders. Applying transformations over samples in datasets to make them ready for the use in PyTorch's training and validation.</p>
@@ -8054,6 +8199,28 @@ a.anchor-link {
 <p><code>FinetuningModule</code>: Provides the functionality to manage the architecture of a module. Which layers are to be opened up fine-tuning and which ones to be closed. Single step code for training, validation and testing, which are run for a set number of epochs from the trainer.</p>
 <p><code>FinetuningTrainer</code>: Has the training and validation loop and final testing to determine the accuracy of a model after it has been trained. Training metrics are generated here.</p>
 <p><code>FinetuningAnalytics</code>: Functionality for various plots for the fine-tuning experiments run from above.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=2452c326">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Custom Library</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">finetuning</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FinetuningWeights</span><span class="p">,</span>
+    <span class="n">FinetuningDataModule</span><span class="p">,</span>
+    <span class="n">TransformedDataset</span><span class="p">,</span>
+    <span class="n">FinetuningModule</span><span class="p">,</span>
+    <span class="n">FinetuningTrainer</span><span class="p">,</span>
+    <span class="n">FinetuningAnalytics</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
 </div>
 </div>
 </div>
@@ -8092,7 +8259,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Classification of TorchVision Models</span>
@@ -8112,7 +8279,9 @@ a.anchor-link {
     <span class="n">model_counts</span><span class="p">[</span><span class="n">title</span><span class="p">]</span> <span class="o">=</span> <span class="n">model_count</span>
 
 <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*Number of Models in TorchVision by Classification*"</span><span class="p">))</span>
-<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">model_counts</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Classification"</span><span class="p">,</span> <span class="s2">"Num Models"</span><span class="p">])</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="n">model_counts</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Classification"</span><span class="p">,</span> <span class="s2">"Num Models"</span><span class="p">]</span>
+<span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">to_markdown</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)))</span>
 </pre></div>
 </div>
@@ -8190,7 +8359,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*Pie Chart of Models in TorchVision by Classification*"</span><span class="p">))</span>
@@ -8204,7 +8373,9 @@ a.anchor-link {
 <span class="n">plt</span><span class="o">.</span><span class="n">pie</span><span class="p">(</span>
     <span class="n">df</span><span class="p">[</span><span class="s2">"Num Models"</span><span class="p">],</span>
     <span class="n">labels</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">"Classification"</span><span class="p">],</span>
-    <span class="n">explode</span><span class="o">=</span><span class="p">[</span><span class="mf">0.1</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="s2">"Image Classification"</span> <span class="k">else</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Classification"</span><span class="p">]],</span>
+    <span class="n">explode</span><span class="o">=</span><span class="p">[</span>
+        <span class="mf">0.1</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="s2">"Image Classification"</span> <span class="k">else</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Classification"</span><span class="p">]</span>
+    <span class="p">],</span>
     <span class="n">autopct</span><span class="o">=</span><span class="s2">"</span><span class="si">%1.1f%%</span><span class="s2">"</span><span class="p">,</span>
     <span class="n">wedgeprops</span><span class="o">=</span><span class="p">{</span><span class="s2">"edgecolor"</span><span class="p">:</span> <span class="s2">"black"</span><span class="p">},</span>
     <span class="n">shadow</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -8268,7 +8439,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">source_file</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getfile</span><span class="p">(</span><span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="p">)</span>
@@ -8348,7 +8519,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*3. Classes derived from nn.Module*"</span><span class="p">))</span>
@@ -8419,7 +8590,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*5. Methods in MobileNetV3 class*"</span><span class="p">))</span>
@@ -8503,7 +8674,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create_pretrained_model</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
@@ -8585,7 +8756,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*Architecture of MobileNetV3 Model*"</span><span class="p">))</span>
@@ -8599,9 +8770,9 @@ a.anchor-link {
     <span class="n">input_size</span><span class="o">=</span><span class="n">config</span><span class="p">[</span><span class="s2">"input_size"</span><span class="p">],</span>
     <span class="n">col_names</span><span class="o">=</span><span class="p">(</span><span class="s2">"input_size"</span><span class="p">,</span> <span class="s2">"output_size"</span><span class="p">,</span> <span class="s2">"num_params"</span><span class="p">,</span> <span class="s2">"mult_adds"</span><span class="p">),</span>
     <span class="n">col_width</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
-    <span class="n">depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">depth</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="c1"># print(mobilenetv3_summary)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mobilenetv3_summary</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8615,6 +8786,281 @@ a.anchor-link {
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
 <p><em>Architecture of MobileNetV3 Model</em></p>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>==================================================================================================================================
+Layer (type:depth-idx)                             Input Shape          Output Shape         Param #              Mult-Adds
+==================================================================================================================================
+MobileNetV3                                        [1, 3, 224, 224]     [1, 1000]            --                   --
+├─Sequential: 1-1                                  [1, 3, 224, 224]     [1, 960, 7, 7]       --                   --
+│    └─Conv2dNormActivation: 2-1                   [1, 3, 224, 224]     [1, 16, 112, 112]    --                   --
+│    │    └─Conv2d: 3-1                            [1, 3, 224, 224]     [1, 16, 112, 112]    432                  5,419,008
+│    │    └─BatchNorm2d: 3-2                       [1, 16, 112, 112]    [1, 16, 112, 112]    32                   32
+│    │    └─Hardswish: 3-3                         [1, 16, 112, 112]    [1, 16, 112, 112]    --                   --
+│    └─InvertedResidual: 2-2                       [1, 16, 112, 112]    [1, 16, 112, 112]    --                   --
+│    │    └─Sequential: 3-4                        [1, 16, 112, 112]    [1, 16, 112, 112]    --                   --
+│    │    │    └─Conv2dNormActivation: 4-1         [1, 16, 112, 112]    [1, 16, 112, 112]    --                   --
+│    │    │    │    └─Conv2d: 5-1                  [1, 16, 112, 112]    [1, 16, 112, 112]    144                  1,806,336
+│    │    │    │    └─BatchNorm2d: 5-2             [1, 16, 112, 112]    [1, 16, 112, 112]    32                   32
+│    │    │    │    └─ReLU: 5-3                    [1, 16, 112, 112]    [1, 16, 112, 112]    --                   --
+│    │    │    └─Conv2dNormActivation: 4-2         [1, 16, 112, 112]    [1, 16, 112, 112]    --                   --
+│    │    │    │    └─Conv2d: 5-4                  [1, 16, 112, 112]    [1, 16, 112, 112]    256                  3,211,264
+│    │    │    │    └─BatchNorm2d: 5-5             [1, 16, 112, 112]    [1, 16, 112, 112]    32                   32
+│    └─InvertedResidual: 2-3                       [1, 16, 112, 112]    [1, 24, 56, 56]      --                   --
+│    │    └─Sequential: 3-5                        [1, 16, 112, 112]    [1, 24, 56, 56]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-3         [1, 16, 112, 112]    [1, 64, 112, 112]    --                   --
+│    │    │    │    └─Conv2d: 5-6                  [1, 16, 112, 112]    [1, 64, 112, 112]    1,024                12,845,056
+│    │    │    │    └─BatchNorm2d: 5-7             [1, 64, 112, 112]    [1, 64, 112, 112]    128                  128
+│    │    │    │    └─ReLU: 5-8                    [1, 64, 112, 112]    [1, 64, 112, 112]    --                   --
+│    │    │    └─Conv2dNormActivation: 4-4         [1, 64, 112, 112]    [1, 64, 56, 56]      --                   --
+│    │    │    │    └─Conv2d: 5-9                  [1, 64, 112, 112]    [1, 64, 56, 56]      576                  1,806,336
+│    │    │    │    └─BatchNorm2d: 5-10            [1, 64, 56, 56]      [1, 64, 56, 56]      128                  128
+│    │    │    │    └─ReLU: 5-11                   [1, 64, 56, 56]      [1, 64, 56, 56]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-5         [1, 64, 56, 56]      [1, 24, 56, 56]      --                   --
+│    │    │    │    └─Conv2d: 5-12                 [1, 64, 56, 56]      [1, 24, 56, 56]      1,536                4,816,896
+│    │    │    │    └─BatchNorm2d: 5-13            [1, 24, 56, 56]      [1, 24, 56, 56]      48                   48
+│    └─InvertedResidual: 2-4                       [1, 24, 56, 56]      [1, 24, 56, 56]      --                   --
+│    │    └─Sequential: 3-6                        [1, 24, 56, 56]      [1, 24, 56, 56]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-6         [1, 24, 56, 56]      [1, 72, 56, 56]      --                   --
+│    │    │    │    └─Conv2d: 5-14                 [1, 24, 56, 56]      [1, 72, 56, 56]      1,728                5,419,008
+│    │    │    │    └─BatchNorm2d: 5-15            [1, 72, 56, 56]      [1, 72, 56, 56]      144                  144
+│    │    │    │    └─ReLU: 5-16                   [1, 72, 56, 56]      [1, 72, 56, 56]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-7         [1, 72, 56, 56]      [1, 72, 56, 56]      --                   --
+│    │    │    │    └─Conv2d: 5-17                 [1, 72, 56, 56]      [1, 72, 56, 56]      648                  2,032,128
+│    │    │    │    └─BatchNorm2d: 5-18            [1, 72, 56, 56]      [1, 72, 56, 56]      144                  144
+│    │    │    │    └─ReLU: 5-19                   [1, 72, 56, 56]      [1, 72, 56, 56]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-8         [1, 72, 56, 56]      [1, 24, 56, 56]      --                   --
+│    │    │    │    └─Conv2d: 5-20                 [1, 72, 56, 56]      [1, 24, 56, 56]      1,728                5,419,008
+│    │    │    │    └─BatchNorm2d: 5-21            [1, 24, 56, 56]      [1, 24, 56, 56]      48                   48
+│    └─InvertedResidual: 2-5                       [1, 24, 56, 56]      [1, 40, 28, 28]      --                   --
+│    │    └─Sequential: 3-7                        [1, 24, 56, 56]      [1, 40, 28, 28]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-9         [1, 24, 56, 56]      [1, 72, 56, 56]      --                   --
+│    │    │    │    └─Conv2d: 5-22                 [1, 24, 56, 56]      [1, 72, 56, 56]      1,728                5,419,008
+│    │    │    │    └─BatchNorm2d: 5-23            [1, 72, 56, 56]      [1, 72, 56, 56]      144                  144
+│    │    │    │    └─ReLU: 5-24                   [1, 72, 56, 56]      [1, 72, 56, 56]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-10        [1, 72, 56, 56]      [1, 72, 28, 28]      --                   --
+│    │    │    │    └─Conv2d: 5-25                 [1, 72, 56, 56]      [1, 72, 28, 28]      1,800                1,411,200
+│    │    │    │    └─BatchNorm2d: 5-26            [1, 72, 28, 28]      [1, 72, 28, 28]      144                  144
+│    │    │    │    └─ReLU: 5-27                   [1, 72, 28, 28]      [1, 72, 28, 28]      --                   --
+│    │    │    └─SqueezeExcitation: 4-11           [1, 72, 28, 28]      [1, 72, 28, 28]      --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-28      [1, 72, 28, 28]      [1, 72, 1, 1]        --                   --
+│    │    │    │    └─Conv2d: 5-29                 [1, 72, 1, 1]        [1, 24, 1, 1]        1,752                1,752
+│    │    │    │    └─ReLU: 5-30                   [1, 24, 1, 1]        [1, 24, 1, 1]        --                   --
+│    │    │    │    └─Conv2d: 5-31                 [1, 24, 1, 1]        [1, 72, 1, 1]        1,800                1,800
+│    │    │    │    └─Hardsigmoid: 5-32            [1, 72, 1, 1]        [1, 72, 1, 1]        --                   --
+│    │    │    └─Conv2dNormActivation: 4-12        [1, 72, 28, 28]      [1, 40, 28, 28]      --                   --
+│    │    │    │    └─Conv2d: 5-33                 [1, 72, 28, 28]      [1, 40, 28, 28]      2,880                2,257,920
+│    │    │    │    └─BatchNorm2d: 5-34            [1, 40, 28, 28]      [1, 40, 28, 28]      80                   80
+│    └─InvertedResidual: 2-6                       [1, 40, 28, 28]      [1, 40, 28, 28]      --                   --
+│    │    └─Sequential: 3-8                        [1, 40, 28, 28]      [1, 40, 28, 28]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-13        [1, 40, 28, 28]      [1, 120, 28, 28]     --                   --
+│    │    │    │    └─Conv2d: 5-35                 [1, 40, 28, 28]      [1, 120, 28, 28]     4,800                3,763,200
+│    │    │    │    └─BatchNorm2d: 5-36            [1, 120, 28, 28]     [1, 120, 28, 28]     240                  240
+│    │    │    │    └─ReLU: 5-37                   [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-14        [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    │    └─Conv2d: 5-38                 [1, 120, 28, 28]     [1, 120, 28, 28]     3,000                2,352,000
+│    │    │    │    └─BatchNorm2d: 5-39            [1, 120, 28, 28]     [1, 120, 28, 28]     240                  240
+│    │    │    │    └─ReLU: 5-40                   [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    └─SqueezeExcitation: 4-15           [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-41      [1, 120, 28, 28]     [1, 120, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-42                 [1, 120, 1, 1]       [1, 32, 1, 1]        3,872                3,872
+│    │    │    │    └─ReLU: 5-43                   [1, 32, 1, 1]        [1, 32, 1, 1]        --                   --
+│    │    │    │    └─Conv2d: 5-44                 [1, 32, 1, 1]        [1, 120, 1, 1]       3,960                3,960
+│    │    │    │    └─Hardsigmoid: 5-45            [1, 120, 1, 1]       [1, 120, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-16        [1, 120, 28, 28]     [1, 40, 28, 28]      --                   --
+│    │    │    │    └─Conv2d: 5-46                 [1, 120, 28, 28]     [1, 40, 28, 28]      4,800                3,763,200
+│    │    │    │    └─BatchNorm2d: 5-47            [1, 40, 28, 28]      [1, 40, 28, 28]      80                   80
+│    └─InvertedResidual: 2-7                       [1, 40, 28, 28]      [1, 40, 28, 28]      --                   --
+│    │    └─Sequential: 3-9                        [1, 40, 28, 28]      [1, 40, 28, 28]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-17        [1, 40, 28, 28]      [1, 120, 28, 28]     --                   --
+│    │    │    │    └─Conv2d: 5-48                 [1, 40, 28, 28]      [1, 120, 28, 28]     4,800                3,763,200
+│    │    │    │    └─BatchNorm2d: 5-49            [1, 120, 28, 28]     [1, 120, 28, 28]     240                  240
+│    │    │    │    └─ReLU: 5-50                   [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-18        [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    │    └─Conv2d: 5-51                 [1, 120, 28, 28]     [1, 120, 28, 28]     3,000                2,352,000
+│    │    │    │    └─BatchNorm2d: 5-52            [1, 120, 28, 28]     [1, 120, 28, 28]     240                  240
+│    │    │    │    └─ReLU: 5-53                   [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    └─SqueezeExcitation: 4-19           [1, 120, 28, 28]     [1, 120, 28, 28]     --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-54      [1, 120, 28, 28]     [1, 120, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-55                 [1, 120, 1, 1]       [1, 32, 1, 1]        3,872                3,872
+│    │    │    │    └─ReLU: 5-56                   [1, 32, 1, 1]        [1, 32, 1, 1]        --                   --
+│    │    │    │    └─Conv2d: 5-57                 [1, 32, 1, 1]        [1, 120, 1, 1]       3,960                3,960
+│    │    │    │    └─Hardsigmoid: 5-58            [1, 120, 1, 1]       [1, 120, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-20        [1, 120, 28, 28]     [1, 40, 28, 28]      --                   --
+│    │    │    │    └─Conv2d: 5-59                 [1, 120, 28, 28]     [1, 40, 28, 28]      4,800                3,763,200
+│    │    │    │    └─BatchNorm2d: 5-60            [1, 40, 28, 28]      [1, 40, 28, 28]      80                   80
+│    └─InvertedResidual: 2-8                       [1, 40, 28, 28]      [1, 80, 14, 14]      --                   --
+│    │    └─Sequential: 3-10                       [1, 40, 28, 28]      [1, 80, 14, 14]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-21        [1, 40, 28, 28]      [1, 240, 28, 28]     --                   --
+│    │    │    │    └─Conv2d: 5-61                 [1, 40, 28, 28]      [1, 240, 28, 28]     9,600                7,526,400
+│    │    │    │    └─BatchNorm2d: 5-62            [1, 240, 28, 28]     [1, 240, 28, 28]     480                  480
+│    │    │    │    └─Hardswish: 5-63              [1, 240, 28, 28]     [1, 240, 28, 28]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-22        [1, 240, 28, 28]     [1, 240, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-64                 [1, 240, 28, 28]     [1, 240, 14, 14]     2,160                423,360
+│    │    │    │    └─BatchNorm2d: 5-65            [1, 240, 14, 14]     [1, 240, 14, 14]     480                  480
+│    │    │    │    └─Hardswish: 5-66              [1, 240, 14, 14]     [1, 240, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-23        [1, 240, 14, 14]     [1, 80, 14, 14]      --                   --
+│    │    │    │    └─Conv2d: 5-67                 [1, 240, 14, 14]     [1, 80, 14, 14]      19,200               3,763,200
+│    │    │    │    └─BatchNorm2d: 5-68            [1, 80, 14, 14]      [1, 80, 14, 14]      160                  160
+│    └─InvertedResidual: 2-9                       [1, 80, 14, 14]      [1, 80, 14, 14]      --                   --
+│    │    └─Sequential: 3-11                       [1, 80, 14, 14]      [1, 80, 14, 14]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-24        [1, 80, 14, 14]      [1, 200, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-69                 [1, 80, 14, 14]      [1, 200, 14, 14]     16,000               3,136,000
+│    │    │    │    └─BatchNorm2d: 5-70            [1, 200, 14, 14]     [1, 200, 14, 14]     400                  400
+│    │    │    │    └─Hardswish: 5-71              [1, 200, 14, 14]     [1, 200, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-25        [1, 200, 14, 14]     [1, 200, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-72                 [1, 200, 14, 14]     [1, 200, 14, 14]     1,800                352,800
+│    │    │    │    └─BatchNorm2d: 5-73            [1, 200, 14, 14]     [1, 200, 14, 14]     400                  400
+│    │    │    │    └─Hardswish: 5-74              [1, 200, 14, 14]     [1, 200, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-26        [1, 200, 14, 14]     [1, 80, 14, 14]      --                   --
+│    │    │    │    └─Conv2d: 5-75                 [1, 200, 14, 14]     [1, 80, 14, 14]      16,000               3,136,000
+│    │    │    │    └─BatchNorm2d: 5-76            [1, 80, 14, 14]      [1, 80, 14, 14]      160                  160
+│    └─InvertedResidual: 2-10                      [1, 80, 14, 14]      [1, 80, 14, 14]      --                   --
+│    │    └─Sequential: 3-12                       [1, 80, 14, 14]      [1, 80, 14, 14]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-27        [1, 80, 14, 14]      [1, 184, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-77                 [1, 80, 14, 14]      [1, 184, 14, 14]     14,720               2,885,120
+│    │    │    │    └─BatchNorm2d: 5-78            [1, 184, 14, 14]     [1, 184, 14, 14]     368                  368
+│    │    │    │    └─Hardswish: 5-79              [1, 184, 14, 14]     [1, 184, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-28        [1, 184, 14, 14]     [1, 184, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-80                 [1, 184, 14, 14]     [1, 184, 14, 14]     1,656                324,576
+│    │    │    │    └─BatchNorm2d: 5-81            [1, 184, 14, 14]     [1, 184, 14, 14]     368                  368
+│    │    │    │    └─Hardswish: 5-82              [1, 184, 14, 14]     [1, 184, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-29        [1, 184, 14, 14]     [1, 80, 14, 14]      --                   --
+│    │    │    │    └─Conv2d: 5-83                 [1, 184, 14, 14]     [1, 80, 14, 14]      14,720               2,885,120
+│    │    │    │    └─BatchNorm2d: 5-84            [1, 80, 14, 14]      [1, 80, 14, 14]      160                  160
+│    └─InvertedResidual: 2-11                      [1, 80, 14, 14]      [1, 80, 14, 14]      --                   --
+│    │    └─Sequential: 3-13                       [1, 80, 14, 14]      [1, 80, 14, 14]      --                   --
+│    │    │    └─Conv2dNormActivation: 4-30        [1, 80, 14, 14]      [1, 184, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-85                 [1, 80, 14, 14]      [1, 184, 14, 14]     14,720               2,885,120
+│    │    │    │    └─BatchNorm2d: 5-86            [1, 184, 14, 14]     [1, 184, 14, 14]     368                  368
+│    │    │    │    └─Hardswish: 5-87              [1, 184, 14, 14]     [1, 184, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-31        [1, 184, 14, 14]     [1, 184, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-88                 [1, 184, 14, 14]     [1, 184, 14, 14]     1,656                324,576
+│    │    │    │    └─BatchNorm2d: 5-89            [1, 184, 14, 14]     [1, 184, 14, 14]     368                  368
+│    │    │    │    └─Hardswish: 5-90              [1, 184, 14, 14]     [1, 184, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-32        [1, 184, 14, 14]     [1, 80, 14, 14]      --                   --
+│    │    │    │    └─Conv2d: 5-91                 [1, 184, 14, 14]     [1, 80, 14, 14]      14,720               2,885,120
+│    │    │    │    └─BatchNorm2d: 5-92            [1, 80, 14, 14]      [1, 80, 14, 14]      160                  160
+│    └─InvertedResidual: 2-12                      [1, 80, 14, 14]      [1, 112, 14, 14]     --                   --
+│    │    └─Sequential: 3-14                       [1, 80, 14, 14]      [1, 112, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-33        [1, 80, 14, 14]      [1, 480, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-93                 [1, 80, 14, 14]      [1, 480, 14, 14]     38,400               7,526,400
+│    │    │    │    └─BatchNorm2d: 5-94            [1, 480, 14, 14]     [1, 480, 14, 14]     960                  960
+│    │    │    │    └─Hardswish: 5-95              [1, 480, 14, 14]     [1, 480, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-34        [1, 480, 14, 14]     [1, 480, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-96                 [1, 480, 14, 14]     [1, 480, 14, 14]     4,320                846,720
+│    │    │    │    └─BatchNorm2d: 5-97            [1, 480, 14, 14]     [1, 480, 14, 14]     960                  960
+│    │    │    │    └─Hardswish: 5-98              [1, 480, 14, 14]     [1, 480, 14, 14]     --                   --
+│    │    │    └─SqueezeExcitation: 4-35           [1, 480, 14, 14]     [1, 480, 14, 14]     --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-99      [1, 480, 14, 14]     [1, 480, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-100                [1, 480, 1, 1]       [1, 120, 1, 1]       57,720               57,720
+│    │    │    │    └─ReLU: 5-101                  [1, 120, 1, 1]       [1, 120, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-102                [1, 120, 1, 1]       [1, 480, 1, 1]       58,080               58,080
+│    │    │    │    └─Hardsigmoid: 5-103           [1, 480, 1, 1]       [1, 480, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-36        [1, 480, 14, 14]     [1, 112, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-104                [1, 480, 14, 14]     [1, 112, 14, 14]     53,760               10,536,960
+│    │    │    │    └─BatchNorm2d: 5-105           [1, 112, 14, 14]     [1, 112, 14, 14]     224                  224
+│    └─InvertedResidual: 2-13                      [1, 112, 14, 14]     [1, 112, 14, 14]     --                   --
+│    │    └─Sequential: 3-15                       [1, 112, 14, 14]     [1, 112, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-37        [1, 112, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-106                [1, 112, 14, 14]     [1, 672, 14, 14]     75,264               14,751,744
+│    │    │    │    └─BatchNorm2d: 5-107           [1, 672, 14, 14]     [1, 672, 14, 14]     1,344                1,344
+│    │    │    │    └─Hardswish: 5-108             [1, 672, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-38        [1, 672, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-109                [1, 672, 14, 14]     [1, 672, 14, 14]     6,048                1,185,408
+│    │    │    │    └─BatchNorm2d: 5-110           [1, 672, 14, 14]     [1, 672, 14, 14]     1,344                1,344
+│    │    │    │    └─Hardswish: 5-111             [1, 672, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    └─SqueezeExcitation: 4-39           [1, 672, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-112     [1, 672, 14, 14]     [1, 672, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-113                [1, 672, 1, 1]       [1, 168, 1, 1]       113,064              113,064
+│    │    │    │    └─ReLU: 5-114                  [1, 168, 1, 1]       [1, 168, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-115                [1, 168, 1, 1]       [1, 672, 1, 1]       113,568              113,568
+│    │    │    │    └─Hardsigmoid: 5-116           [1, 672, 1, 1]       [1, 672, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-40        [1, 672, 14, 14]     [1, 112, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-117                [1, 672, 14, 14]     [1, 112, 14, 14]     75,264               14,751,744
+│    │    │    │    └─BatchNorm2d: 5-118           [1, 112, 14, 14]     [1, 112, 14, 14]     224                  224
+│    └─InvertedResidual: 2-14                      [1, 112, 14, 14]     [1, 160, 7, 7]       --                   --
+│    │    └─Sequential: 3-16                       [1, 112, 14, 14]     [1, 160, 7, 7]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-41        [1, 112, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    │    └─Conv2d: 5-119                [1, 112, 14, 14]     [1, 672, 14, 14]     75,264               14,751,744
+│    │    │    │    └─BatchNorm2d: 5-120           [1, 672, 14, 14]     [1, 672, 14, 14]     1,344                1,344
+│    │    │    │    └─Hardswish: 5-121             [1, 672, 14, 14]     [1, 672, 14, 14]     --                   --
+│    │    │    └─Conv2dNormActivation: 4-42        [1, 672, 14, 14]     [1, 672, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-122                [1, 672, 14, 14]     [1, 672, 7, 7]       16,800               823,200
+│    │    │    │    └─BatchNorm2d: 5-123           [1, 672, 7, 7]       [1, 672, 7, 7]       1,344                1,344
+│    │    │    │    └─Hardswish: 5-124             [1, 672, 7, 7]       [1, 672, 7, 7]       --                   --
+│    │    │    └─SqueezeExcitation: 4-43           [1, 672, 7, 7]       [1, 672, 7, 7]       --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-125     [1, 672, 7, 7]       [1, 672, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-126                [1, 672, 1, 1]       [1, 168, 1, 1]       113,064              113,064
+│    │    │    │    └─ReLU: 5-127                  [1, 168, 1, 1]       [1, 168, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-128                [1, 168, 1, 1]       [1, 672, 1, 1]       113,568              113,568
+│    │    │    │    └─Hardsigmoid: 5-129           [1, 672, 1, 1]       [1, 672, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-44        [1, 672, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-130                [1, 672, 7, 7]       [1, 160, 7, 7]       107,520              5,268,480
+│    │    │    │    └─BatchNorm2d: 5-131           [1, 160, 7, 7]       [1, 160, 7, 7]       320                  320
+│    └─InvertedResidual: 2-15                      [1, 160, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    └─Sequential: 3-17                       [1, 160, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-45        [1, 160, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-132                [1, 160, 7, 7]       [1, 960, 7, 7]       153,600              7,526,400
+│    │    │    │    └─BatchNorm2d: 5-133           [1, 960, 7, 7]       [1, 960, 7, 7]       1,920                1,920
+│    │    │    │    └─Hardswish: 5-134             [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-46        [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-135                [1, 960, 7, 7]       [1, 960, 7, 7]       24,000               1,176,000
+│    │    │    │    └─BatchNorm2d: 5-136           [1, 960, 7, 7]       [1, 960, 7, 7]       1,920                1,920
+│    │    │    │    └─Hardswish: 5-137             [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    └─SqueezeExcitation: 4-47           [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-138     [1, 960, 7, 7]       [1, 960, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-139                [1, 960, 1, 1]       [1, 240, 1, 1]       230,640              230,640
+│    │    │    │    └─ReLU: 5-140                  [1, 240, 1, 1]       [1, 240, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-141                [1, 240, 1, 1]       [1, 960, 1, 1]       231,360              231,360
+│    │    │    │    └─Hardsigmoid: 5-142           [1, 960, 1, 1]       [1, 960, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-48        [1, 960, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-143                [1, 960, 7, 7]       [1, 160, 7, 7]       153,600              7,526,400
+│    │    │    │    └─BatchNorm2d: 5-144           [1, 160, 7, 7]       [1, 160, 7, 7]       320                  320
+│    └─InvertedResidual: 2-16                      [1, 160, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    └─Sequential: 3-18                       [1, 160, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-49        [1, 160, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-145                [1, 160, 7, 7]       [1, 960, 7, 7]       153,600              7,526,400
+│    │    │    │    └─BatchNorm2d: 5-146           [1, 960, 7, 7]       [1, 960, 7, 7]       1,920                1,920
+│    │    │    │    └─Hardswish: 5-147             [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-50        [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-148                [1, 960, 7, 7]       [1, 960, 7, 7]       24,000               1,176,000
+│    │    │    │    └─BatchNorm2d: 5-149           [1, 960, 7, 7]       [1, 960, 7, 7]       1,920                1,920
+│    │    │    │    └─Hardswish: 5-150             [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    └─SqueezeExcitation: 4-51           [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    │    │    └─AdaptiveAvgPool2d: 5-151     [1, 960, 7, 7]       [1, 960, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-152                [1, 960, 1, 1]       [1, 240, 1, 1]       230,640              230,640
+│    │    │    │    └─ReLU: 5-153                  [1, 240, 1, 1]       [1, 240, 1, 1]       --                   --
+│    │    │    │    └─Conv2d: 5-154                [1, 240, 1, 1]       [1, 960, 1, 1]       231,360              231,360
+│    │    │    │    └─Hardsigmoid: 5-155           [1, 960, 1, 1]       [1, 960, 1, 1]       --                   --
+│    │    │    └─Conv2dNormActivation: 4-52        [1, 960, 7, 7]       [1, 160, 7, 7]       --                   --
+│    │    │    │    └─Conv2d: 5-156                [1, 960, 7, 7]       [1, 160, 7, 7]       153,600              7,526,400
+│    │    │    │    └─BatchNorm2d: 5-157           [1, 160, 7, 7]       [1, 160, 7, 7]       320                  320
+│    └─Conv2dNormActivation: 2-17                  [1, 160, 7, 7]       [1, 960, 7, 7]       --                   --
+│    │    └─Conv2d: 3-19                           [1, 160, 7, 7]       [1, 960, 7, 7]       153,600              7,526,400
+│    │    └─BatchNorm2d: 3-20                      [1, 960, 7, 7]       [1, 960, 7, 7]       1,920                1,920
+│    │    └─Hardswish: 3-21                        [1, 960, 7, 7]       [1, 960, 7, 7]       --                   --
+├─AdaptiveAvgPool2d: 1-2                           [1, 960, 7, 7]       [1, 960, 1, 1]       --                   --
+├─Sequential: 1-3                                  [1, 960]             [1, 1000]            --                   --
+│    └─Linear: 2-18                                [1, 960]             [1, 1280]            1,230,080            1,230,080
+│    └─Hardswish: 2-19                             [1, 1280]            [1, 1280]            --                   --
+│    └─Dropout: 2-20                               [1, 1280]            [1, 1280]            --                   --
+│    └─Linear: 2-21                                [1, 1280]            [1, 1000]            1,281,000            1,281,000
+==================================================================================================================================
+Total params: 5,483,032
+Trainable params: 5,483,032
+Non-trainable params: 0
+Total mult-adds (Units.MEGABYTES): 216.62
+==================================================================================================================================
+Input size (MB): 0.60
+Forward/backward pass size (MB): 70.46
+Params size (MB): 21.93
+Estimated Total Size (MB): 92.99
+==================================================================================================================================
+</pre>
 </div>
 </div>
 </div>
@@ -8635,7 +9081,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [62]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">display_model_summary</span><span class="p">(</span>
@@ -8665,7 +9111,11 @@ a.anchor-link {
 
         <span class="k">for</span> <span class="n">attr</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">attr_names</span><span class="p">,</span> <span class="n">display_names</span><span class="p">):</span>
             <span class="n">value</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="s2">"N/A"</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">attr</span> <span class="o">==</span> <span class="s2">"num_params"</span> <span class="ow">or</span> <span class="n">attr</span> <span class="o">==</span> <span class="s2">"macs"</span> <span class="ow">or</span> <span class="n">attr</span> <span class="o">==</span> <span class="s2">"trainable_params"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">attr</span> <span class="o">==</span> <span class="s2">"num_params"</span>
+                <span class="ow">or</span> <span class="n">attr</span> <span class="o">==</span> <span class="s2">"macs"</span>
+                <span class="ow">or</span> <span class="n">attr</span> <span class="o">==</span> <span class="s2">"trainable_params"</span>
+            <span class="p">):</span>
                 <span class="n">value</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span>
             <span class="n">row</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
 
@@ -8994,7 +9444,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [65]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span>
@@ -9002,7 +9452,7 @@ a.anchor-link {
         <span class="s2">"*An InvertedResidual block with 3 Conv2dNormActivation blocks and 1 SqueezeExcitation block:*"</span>
     <span class="p">)</span>
 <span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">mobilenetv3_model</span><span class="o">.</span><span class="n">features</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">mobilenetv3_model</span><span class="o">.</span><span class="n">features</span><span class="p">[</span><span class="mi">14</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -9021,10 +9471,30 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Conv2dNormActivation(
-  (0): Conv2d(3, 16, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), bias=False)
-  (1): BatchNorm2d(16, eps=0.001, momentum=0.01, affine=True, bias=True, track_running_stats=True)
-  (2): Hardswish()
+<pre>InvertedResidual(
+  (block): Sequential(
+    (0): Conv2dNormActivation(
+      (0): Conv2d(160, 960, kernel_size=(1, 1), stride=(1, 1), bias=False)
+      (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, bias=True, track_running_stats=True)
+      (2): Hardswish()
+    )
+    (1): Conv2dNormActivation(
+      (0): Conv2d(960, 960, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2), groups=960, bias=False)
+      (1): BatchNorm2d(960, eps=0.001, momentum=0.01, affine=True, bias=True, track_running_stats=True)
+      (2): Hardswish()
+    )
+    (2): SqueezeExcitation(
+      (avgpool): AdaptiveAvgPool2d(output_size=1)
+      (fc1): Conv2d(960, 240, kernel_size=(1, 1), stride=(1, 1))
+      (fc2): Conv2d(240, 960, kernel_size=(1, 1), stride=(1, 1))
+      (activation): ReLU()
+      (scale_activation): Hardsigmoid()
+    )
+    (3): Conv2dNormActivation(
+      (0): Conv2d(960, 160, kernel_size=(1, 1), stride=(1, 1), bias=False)
+      (1): BatchNorm2d(160, eps=0.001, momentum=0.01, affine=True, bias=True, track_running_stats=True)
+    )
+  )
 )</pre>
 </div>
 </div>
@@ -9127,7 +9597,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">param_count</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="n">section</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -9143,7 +9613,9 @@ a.anchor-link {
 <span class="sd">        Number of parameters.</span>
 <span class="sd">    """</span>
     <span class="n">params</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">param</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
+        <span class="n">param</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">section</span><span class="p">)</span>
     <span class="p">]</span>
     <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
@@ -9344,13 +9816,13 @@ classifier.3.bias: 1,000
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2616a8f2">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cd343066">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="IV.-Data-for-Fine-Tuning-">IV. Data for Fine-Tuning <a id="iv-data-for-fine-tuning"></a><a class="anchor-link" href="#IV.-Data-for-Fine-Tuning-">¶</a></h1>
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="IV.-Data-Preparation-">IV. Data Preparation <a id="iv-data-preparation"></a><a class="anchor-link" href="#IV.-Data-Preparation-">¶</a></h1>
 </div>
 </div>
 </div>
@@ -9361,9 +9833,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="9.-Fine-tuning-Scenario-and-Options-">9. Fine-tuning Scenario and Options <a id="9-finetuning-scenario"></a><a class="anchor-link" href="#9.-Fine-tuning-Scenario-and-Options-">¶</a></h2><p>The weights downloaded here for MobileNetV3 reflect the training on ImageNet1k, which has exactly 1000 non-overlapping classes of images. Hand-written digits are not part of this dataset. So, if you ask for inference on these images of 0-9 handwritten digits, the model will predict one of the 1000 classes it was trained on. But from that training using 1.2 million images, the model would have learned the edge detection and other low-level filters. If all we want from our new model is to recognize digits from 0 through 9, we can train the model (all layers or selective layers) with a dataset of handwritten digit images and change the classifier output from 1000 to 10.</p>
-<p>Remainder of this notebook looks at various ways of achieving this finetuning.</p>
-<p><strong>Options for Fine-tuning</strong></p>
+<h2 id="10.-Fine-tuning-Data-(MNIST-Digits-Datasets)-">10. Fine-tuning Data (MNIST Digits Datasets) <a id="10-information-about-digits-datasets"></a><a class="anchor-link" href="#10.-Fine-tuning-Data-(MNIST-Digits-Datasets)-">¶</a></h2><p>The weights downloaded here for MobileNetV3 reflect the training on ImageNet1k, which has exactly 1000 non-overlapping classes of images. Hand-written digits are not part of this dataset. So, if you ask for inference on these images of 0-9 handwritten digits, the model will predict one of the 1000 classes it was trained on. But from that training using 1.2 million images, the model would have learned the edge detection and other low-level filters. If all we want from our new model is to recognize digits from 0 through 9, we can train the model (all layers or selective layers) with a dataset of handwritten digit images and change the classifier output from 1000 to 10.</p>
 <p><strong>EMNIST Dataset</strong></p>
 <p>Here the finetuning is done for digits (0-9) from the EMNIST dataset. This is a dataset available for download from torchvision.datasets. It comes with several splits - and the split that we are interested in is digits.</p>
 </div>
@@ -9416,7 +9886,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="11.-Fine-tuning-Data-(MNIST-Digits-Datasets)-">11. Fine-tuning Data (MNIST Digits Datasets) <a id="11-information-about-digits-datasets"></a><a class="anchor-link" href="#11.-Fine-tuning-Data-(MNIST-Digits-Datasets)-">¶</a></h2><p><strong>10.1 Dataset Type and MRO</strong></p>
+<p><strong>10.1 Dataset Type and MRO</strong></p>
 <p>The dataset used here is from torchvision.datasets.mnist module: EMNIST. As shown in the MRO (Method Resolution Order) for this class, all the torchvision datasets have Dataset as the ultimate base class. On the way, they also have VisionDataset (defined in torchvision) as base class. For some datasets, VisionDataset is the immediate base class; and for some it is one more level deep (for example: EMNIST -&gt; MNIST -&gt; VisionDataset).</p>
 <p>Since EMNIST is a Dataset, it implements <code>__len__</code> and <code>__getitem__</code> methods. From these methods we can get the length (number of samples) and a particular sample via index, i.e. <code>[idx]</code>.</p>
 <p><strong>10.2 Number of Samples</strong></p>
@@ -9600,24 +10070,13 @@ classifier.3.bias: 1,000
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dd0711fb">
-<div class="jp-Cell-inputWrapper" tabindex="0">
-<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
-</div>
-<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
-</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="V.-Data-Preparation-">V. Data Preparation <a id="v-data-preparation"></a><a class="anchor-link" href="#V.-Data-Preparation-">¶</a></h1>
-</div>
-</div>
-</div>
-</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9ee53cf6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="12.-Split-into-Traning-and-Validation-Datasets-">12. Split into Traning and Validation Datasets <a id="12-split-into-traning-and-validation-datasets"></a><a class="anchor-link" href="#12.-Split-into-Traning-and-Validation-Datasets-">¶</a></h2><p>We have Training and Testing Datasets downloaded from MNIST Dataset class of torchvision. These sets contain 240k samples for training and 40k samples for testing. There is no separate validation set. I will take 40k from training set and make it validation set. So, following will be the sizes of datasets after the split:</p>
+<h2 id="11.-Split-into-Traning-and-Validation-Datasets-">11. Split into Traning and Validation Datasets <a id="11-split-into-traning-and-validation-datasets"></a><a class="anchor-link" href="#11.-Split-into-Traning-and-Validation-Datasets-">¶</a></h2><p>We have Training and Testing Datasets downloaded from MNIST Dataset class of torchvision. These sets contain 240k samples for training and 40k samples for testing. There is no separate validation set. I will take 40k from training set and make it validation set. So, following will be the sizes of datasets after the split:</p>
 <ul>
 <li>training: 200k</li>
 <li>validation: 40k</li>
@@ -9710,7 +10169,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="13.-Transformations-for-Datasets-">13. Transformations for Datasets <a id="13-transformations-for-datasets"></a><a class="anchor-link" href="#13.-Transformations-for-Datasets-">¶</a></h2><p>Current datasets have inputs (images) in the PIL.Image format. For PyTorch training to work a few different kinds of transformations need to be performed on the data:</p>
+<h2 id="12.-Transformations-for-Datasets-">12. Transformations for Datasets <a id="12-transformations-for-datasets"></a><a class="anchor-link" href="#12.-Transformations-for-Datasets-">¶</a></h2><p>Current datasets have inputs (images) in the PIL.Image format. For PyTorch training to work a few different kinds of transformations need to be performed on the data:</p>
 <p>Documentation for weights:
 <a href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_large.html#torchvision.models.MobileNet_V3_Large_Weights">https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_large.html#torchvision.models.MobileNet_V3_Large_Weights</a></p>
 <ul>
@@ -9847,7 +10306,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="14.-Apply-Transformations-to-Datasets-">14. Apply Transformations to Datasets <a id="14-apply-transformations-to-datasets"></a><a class="anchor-link" href="#14.-Apply-Transformations-to-Datasets-">¶</a></h2><p>Typically the transformations can be applied right at the time of download the data from the EMNIST class. It has transforms as one of the parameters. However, in this case we have split the training dataset into training and validation datasets using random_split() function. This function spits out two Subset objects (Subset is a derived class of Dataset class). Each of these Subset objects do not split the original Dataset into two, but instead they keep a list indices of the samples for their use (either training or validation). So, if we used a transformation on the original dataset, then both the datasets will get those transformations. Which is not what we want generally - we want the the validation dataset to have basic transformations but training dataset also have augmentation transformation in order to improve the training. In this case though (for the reasons explained above - rotating a 6 would make it 9, etc.), both of them use the same basic transformations.</p>
+<h2 id="13.-Apply-Transformations-to-Datasets-">13. Apply Transformations to Datasets <a id="13-apply-transformations-to-datasets"></a><a class="anchor-link" href="#13.-Apply-Transformations-to-Datasets-">¶</a></h2><p>Typically the transformations can be applied right at the time of download the data from the EMNIST class. It has transforms as one of the parameters. However, in this case we have split the training dataset into training and validation datasets using random_split() function. This function spits out two Subset objects (Subset is a derived class of Dataset class). Each of these Subset objects do not split the original Dataset into two, but instead they keep a list indices of the samples for their use (either training or validation). So, if we used a transformation on the original dataset, then both the datasets will get those transformations. Which is not what we want generally - we want the the validation dataset to have basic transformations but training dataset also have augmentation transformation in order to improve the training. In this case though (for the reasons explained above - rotating a 6 would make it 9, etc.), both of them use the same basic transformations.</p>
 <p>However, if you genuinely wanted different transformations, here is a quick way of writing a custom Dataset. It requires just two methods outside the <code>__init__</code>: <code>__getitem__</code> and <code>__len__</code>. First one lets you access a sample at an index via [] - this provides the functionality of an iterator (old style Python). And, of course, <code>__len__</code> gives you the length of the dataset with Python built-in len() function.</p>
 </div>
 </div>
@@ -9972,7 +10431,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="15.-Prepare-DataLoaders-">15. Prepare DataLoaders <a id="15-prepare-traning-and-validation-dataloaders"></a><a class="anchor-link" href="#15.-Prepare-DataLoaders-">¶</a></h2><p>Datasets give one sample at a time. DataLoaders use datasets to package samples in batch size and pass it to model for inference in the training loop. Apart from dataset, following properties can be tuned for Dataloaders:</p>
+<h2 id="14.-Prepare-DataLoaders-">14. Prepare DataLoaders <a id="14-prepare-traning-and-validation-dataloaders"></a><a class="anchor-link" href="#14.-Prepare-DataLoaders-">¶</a></h2><p>Datasets give one sample at a time. DataLoaders use datasets to package samples in batch size and pass it to model for inference in the training loop. Apart from dataset, following properties can be tuned for Dataloaders:</p>
 <ul>
 <li><p>shuffle: When the samples are sent to the model, the order of samples can be shuffled if this parameter is set to True. Shuffling the samples during training is valuable for model learning (some type of order based learning will be avoided). In evaluation dataloaders (like val_dataloader and test_dataloader), this flag (shuffle) is not helpful since the learning has already been done.</p>
 </li>
@@ -10032,7 +10491,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="VI.-Training-Preparation-">VI. Training Preparation <a id="vi-training-preparation"></a><a class="anchor-link" href="#VI.-Training-Preparation-">¶</a></h1><p>Now that the model architecture has been finalized and data for fine-tuning is ready, we need to do the training (or fine-tuning). Following steps are needed for training preparation:</p>
+<h1 id="V.-Training-Preparation-">V. Training Preparation <a id="v-training-preparation"></a><a class="anchor-link" href="#V.-Training-Preparation-">¶</a></h1><p>Now that the model architecture has been finalized and data for fine-tuning is ready, we need to do the training (or fine-tuning). Following steps are needed for training preparation:</p>
 <ul>
 <li>Setup Device</li>
 <li>Prepare loss function and optimizer</li>
@@ -10049,7 +10508,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="16.-Setup-Device-">16. Setup Device <a id="16-setup-device"></a><a class="anchor-link" href="#16.-Setup-Device-">¶</a></h2><p>One of the first things to decide upon is the device. The training can be done on CPU - PyTorch/Tensors would work on CPU. However, for anything more than simplest of the trainings, it will take a very long time to complete. If you have a CUDA device available (on your computer or from Google Colab or from other sources), that can be used. This training has been done on MacBookPro (M4 Max 128GB). So, the device is Apple's MPS. Setup includes seeding both torch and cuda/mps libraries, so that same starting point is used for any random number generation.</p>
+<h2 id="15.-Setup-Device-">15. Setup Device <a id="15-setup-device"></a><a class="anchor-link" href="#15.-Setup-Device-">¶</a></h2><p>One of the first things to decide upon is the device. The training can be done on CPU - PyTorch/Tensors would work on CPU. However, for anything more than simplest of the trainings, it will take a very long time to complete. If you have a CUDA device available (on your computer or from Google Colab or from other sources), that can be used. This training has been done on MacBookPro (M4 Max 128GB). So, the device is Apple's MPS. Setup includes seeding both torch and cuda/mps libraries, so that same starting point is used for any random number generation.</p>
 <p>Here I assume that if I am connected to a GPU outside my laptop, it will be a more powerful one. So, my preference in choosing a device is: cuda, mps, and finally cpu. This code is for this specific situation - if you know your device, it can also be set manually.</p>
 </div>
 </div>
@@ -10107,7 +10566,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="17.-Prepare-loss-function-and-optimizer-">17. Prepare loss function and optimizer <a id="17-prepare-loss-function-and-optimizer"></a><a class="anchor-link" href="#17.-Prepare-loss-function-and-optimizer-">¶</a></h2><p>Two important things that happen in a training loop are:</p>
+<h2 id="16.-Prepare-loss-function-and-optimizer-">16. Prepare loss function and optimizer <a id="16-prepare-loss-function-and-optimizer"></a><a class="anchor-link" href="#16.-Prepare-loss-function-and-optimizer-">¶</a></h2><p>Two important things that happen in a training loop are:</p>
 <ul>
 <li>Calculate the loss, i.e. what is the loss the loss when inference is run for current batch of inputs; and a backpropagation needs to be run to calculate the gradients at the weights to apportion that loss.</li>
 <li>And adjust the weights so that the loss maybe reduced when the inference is run for the next batch of inputs</li>
@@ -10150,7 +10609,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="18.-Create-Fine-Tuning-Loop-">18. Create Fine-Tuning Loop <a id="18-fine-tuning-loop"></a><a class="anchor-link" href="#18.-Create-Fine-Tuning-Loop-">¶</a></h2><p>The fine-tuning loop is created in two steps. First there is a training_step() as shown in the cell below. This takes one batch of samples and calculates the loss for that batch and does a backpropagation and applies the adjustments from the optimizer. This is in the FinetuningDataModule class listed below. This class also has methods for one validation step and one testing step.</p>
+<h2 id="17.-Create-Fine-Tuning-Loop-">17. Create Fine-Tuning Loop <a id="17-fine-tuning-loop"></a><a class="anchor-link" href="#17.-Create-Fine-Tuning-Loop-">¶</a></h2><p>The fine-tuning loop is created in two steps. First there is a training_step() as shown in the cell below. This takes one batch of samples and calculates the loss for that batch and does a backpropagation and applies the adjustments from the optimizer. This is in the FinetuningDataModule class listed below. This class also has methods for one validation step and one testing step.</p>
 <p>These step methods are run from the trainer (an instance of FinetuningTrainer class) object from the fit() method. This method has a loop like the following which runs the training for a specified number of epochs. In each epoch, a batch full of samples are obtained from the training dataloader and fed to training step, which does the loss calculation, backpropagation, and adjusting the model weights.</p>
 <pre><code>    for epoch in range(self.epochs):
         # Training
@@ -10210,7 +10669,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="19.-Create-Prediction/Inference-Functionality">19. Create Prediction/Inference Functionality<a class="anchor-link" href="#19.-Create-Prediction/Inference-Functionality">¶</a></h2><p>In the evaluation step (unlike training step), which is used for validation and testing, we would want only the inference from the model. No training would happen to the model, i.e. the weights won't change during the inference stage. For this, we set model.eval() to put the model in evaluation mode and with torch.no_grad() there won't be any gradient calculations.</p>
+<h2 id="18.-Create-Prediction/Inference-Functionality">18. Create Prediction/Inference Functionality<a class="anchor-link" href="#18.-Create-Prediction/Inference-Functionality">¶</a></h2><p>In the evaluation step (unlike training step), which is used for validation and testing, we would want only the inference from the model. No training would happen to the model, i.e. the weights won't change during the inference stage. For this, we set model.eval() to put the model in evaluation mode and with torch.no_grad() there won't be any gradient calculations.</p>
 </div>
 </div>
 </div>
@@ -10251,7 +10710,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="VII.-Fine-Tuning-Classes-">VII. Fine-Tuning Classes <a id="vii-fine-tuning-classes"></a><a class="anchor-link" href="#VII.-Fine-Tuning-Classes-">¶</a></h1><p>All the discussion above is consolidated below into five classes:</p>
+<h1 id="VI.-Fine-Tuning-Classes-">VI. Fine-Tuning Classes <a id="vi-fine-tuning-classes"></a><a class="anchor-link" href="#VI.-Fine-Tuning-Classes-">¶</a></h1><p>All the discussion above is consolidated below into five classes:</p>
 <ul>
 <li>FinetuningWeights</li>
 <li>FinetuningDataModule</li>
@@ -10273,7 +10732,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="19.-FinetuningWeights-">19. FinetuningWeights <a id="19-finetuningweights"></a><a class="anchor-link" href="#19.-FinetuningWeights-">¶</a></h2><p>In TorchVision, the weights classes themselves contain some useful information outside the classes, like the transformations used in the original training in using the original data set (in this case ImageNet). This transforms() method holds the mean and std of the original image dataset (ImageNet). One of the base transformation on the new image dataset is to transforms.Normalize(), which normalizes the values in the tensors by using mean and std. Instead of typing these numbers by hand, we can get it from the FinetuningWeights class.</p>
+<h2 id="18.-FinetuningWeights-">18. FinetuningWeights <a id="18-finetuningweights"></a><a class="anchor-link" href="#18.-FinetuningWeights-">¶</a></h2><p>In TorchVision, the weights classes themselves contain some useful information outside the classes, like the transformations used in the original training in using the original data set (in this case ImageNet). This transforms() method holds the mean and std of the original image dataset (ImageNet). One of the base transformation on the new image dataset is to transforms.Normalize(), which normalizes the values in the tensors by using mean and std. Instead of typing these numbers by hand, we can get it from the FinetuningWeights class.</p>
 <p>Another important value is the size the images used in the original image set. ImageNet has images of all different sizes, but for training a model, you would need to standardize on an image size. This final image size can be obtained from <code>crop-size</code> applied to these images. In order to transfer the learning from the original training, we would need to make our new finetuning image dataset also the same size. The digits images are 28x28 and they will be resized to this size (224x224). Bringing all this information from the dataset means there is less room for mistakes.</p>
 </div>
 </div>
@@ -10383,7 +10842,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="20.-FinetuningDataModule-">20. FinetuningDataModule <a id="20-finetuningdatamodule"></a><a class="anchor-link" href="#20.-FinetuningDataModule-">¶</a></h2><p>FinetuningDataModule class contains all the necessary functionality for preparing the data. It downloads the training and test datasets. Then the training dataset is split into training and validation datasets. All three datasets will be made into three dataloaders with the given batchsize. This class also defines base and augmentation transformations. The base transformations are the required transformation to make the digits images ready for feeding into the training loop. They include adjusting the orientation in original images, resizing, converting the image data into tensors, and finally normalizing them. The augmentation transformation includes transformations to make new samples. Even though this functionality is added here, it is not used in preparing new images. Reason being the transformations are not helping (for example rotating is one of the typical augmentation applied; but if 6 is rotated, it's going to be 9 - heavily messing with the accuracy of the model).</p>
+<h2 id="19.-FinetuningDataModule-">19. FinetuningDataModule <a id="19-finetuningdatamodule"></a><a class="anchor-link" href="#19.-FinetuningDataModule-">¶</a></h2><p>FinetuningDataModule class contains all the necessary functionality for preparing the data. It downloads the training and test datasets. Then the training dataset is split into training and validation datasets. All three datasets will be made into three dataloaders with the given batchsize. This class also defines base and augmentation transformations. The base transformations are the required transformation to make the digits images ready for feeding into the training loop. They include adjusting the orientation in original images, resizing, converting the image data into tensors, and finally normalizing them. The augmentation transformation includes transformations to make new samples. Even though this functionality is added here, it is not used in preparing new images. Reason being the transformations are not helping (for example rotating is one of the typical augmentation applied; but if 6 is rotated, it's going to be 9 - heavily messing with the accuracy of the model).</p>
 </div>
 </div>
 </div>
@@ -10627,7 +11086,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="21.-TransformedDataset-">21. TransformedDataset <a id="21-transformeddataset"></a><a class="anchor-link" href="#21.-TransformedDataset-">¶</a></h2><p>When a dataset is split using random_split as done here for splitting training dataset into training and validation, the dataset behind both of them will still be the same. The split datasets (a subclass of Dataset called Subset) simply contains list of sample indices that belong to training or validation (in each of the Subsets). So, if transformations are applied before splitting or after splitting, they will be applied to the same dataset. In order to solve that problem, this class named TransformedDataset is written. Here different transformations are applied to different datasets, at the time of <code>__getitem__</code> - meaning, training transformation is applied to training Subset and validation transformation is applied to validation Subset.</p>
+<h2 id="20.-TransformedDataset-">20. TransformedDataset <a id="20-transformeddataset"></a><a class="anchor-link" href="#20.-TransformedDataset-">¶</a></h2><p>When a dataset is split using random_split as done here for splitting training dataset into training and validation, the dataset behind both of them will still be the same. The split datasets (a subclass of Dataset called Subset) simply contains list of sample indices that belong to training or validation (in each of the Subsets). So, if transformations are applied before splitting or after splitting, they will be applied to the same dataset. In order to solve that problem, this class named TransformedDataset is written. Here different transformations are applied to different datasets, at the time of <code>__getitem__</code> - meaning, training transformation is applied to training Subset and validation transformation is applied to validation Subset.</p>
 </div>
 </div>
 </div>
@@ -10710,7 +11169,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="22.-FinetuningModule-">22. FinetuningModule <a id="22-finetuningmodule"></a><a class="anchor-link" href="#22.-FinetuningModule-">¶</a></h2><p>This is the model manipulation class. Various finetuning options are supported from the num_layers_to_tune parameter. If this is set 0, only the classificaiton layer is tuned; meaning, the final classification fully connected layer (Linear) will changed to return 10 classes (for digits), instead of 1000 (for the original image classes). Second option is to set this parameter to a number between 1 and 16, depending on how many features blocks you want to tune. And finally, setting it to -1 will fine-tune the entire model (original weights will be the starting point, but training will modify them).</p>
+<h2 id="21.-FinetuningModule-">21. FinetuningModule <a id="21-finetuningmodule"></a><a class="anchor-link" href="#21.-FinetuningModule-">¶</a></h2><p>This is the model manipulation class. Various finetuning options are supported from the num_layers_to_tune parameter. If this is set 0, only the classificaiton layer is tuned; meaning, the final classification fully connected layer (Linear) will changed to return 10 classes (for digits), instead of 1000 (for the original image classes). Second option is to set this parameter to a number between 1 and 16, depending on how many features blocks you want to tune. And finally, setting it to -1 will fine-tune the entire model (original weights will be the starting point, but training will modify them).</p>
 <p>This class also provides methods for single step of training, validation, and testing. The full training loop will be elsewhere that calls these methods repeatedly. This class also contains appropriate loss and optimizer functions.</p>
 </div>
 </div>
@@ -11009,7 +11468,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="23.-FinetuningTrainer-">23. FinetuningTrainer <a id="23-finetuningtrainer"></a><a class="anchor-link" href="#23.-FinetuningTrainer-">¶</a></h2><p>This contains the training and validation loop based on the number of epochs it is asked to run. It takes the FineTuningModule and FinetuningDataModule and orchestrates the training. During the loop, the loss and accuracy metrics are captured. Once the model training is done, test dataset is used to provide the final accuracy of the model predictions.</p>
+<h2 id="22.-FinetuningTrainer-">22. FinetuningTrainer <a id="22-finetuningtrainer"></a><a class="anchor-link" href="#22.-FinetuningTrainer-">¶</a></h2><p>This contains the training and validation loop based on the number of epochs it is asked to run. It takes the FineTuningModule and FinetuningDataModule and orchestrates the training. During the loop, the loss and accuracy metrics are captured. Once the model training is done, test dataset is used to provide the final accuracy of the model predictions.</p>
 </div>
 </div>
 </div>
@@ -11293,7 +11752,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="24.-FinetuningAnalytics">24. FinetuningAnalytics<a class="anchor-link" href="#24.-FinetuningAnalytics">¶</a></h2><p>This is an anlytics class. It is a support class. It takes the trainers from various experiments (fine-tuning sessions) and provides visual predictions (takes some sample digits and puts them through the corresponding model shows correct/incorrect visually in a grid). It also has loss-accuracy plots for each of the experiments. And finally, it compares all three fine-tuning methods in a plot for accuracy.</p>
+<h2 id="23.-FinetuningAnalytics">23. FinetuningAnalytics<a class="anchor-link" href="#23.-FinetuningAnalytics">¶</a></h2><p>This is an anlytics class. It is a support class. It takes the trainers from various experiments (fine-tuning sessions) and provides visual predictions (takes some sample digits and puts them through the corresponding model shows correct/incorrect visually in a grid). It also has loss-accuracy plots for each of the experiments. And finally, it compares all three fine-tuning methods in a plot for accuracy.</p>
 </div>
 </div>
 </div>
@@ -11737,7 +12196,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="VIII.-Fine-Tuning-Scenarios-">VIII. Fine-Tuning Scenarios <a id="viii-fine-tuning-scenarios"></a><a class="anchor-link" href="#VIII.-Fine-Tuning-Scenarios-">¶</a></h1><p><strong>Number of Epochs</strong></p>
+<h1 id="VII.-Fine-Tuning-Scenarios-">VII. Fine-Tuning Scenarios <a id="viii-fine-tuning-scenarios"></a><a class="anchor-link" href="#VII.-Fine-Tuning-Scenarios-">¶</a></h1><p><strong>Number of Epochs</strong></p>
 <p>First hyperparmater that needs to be tuned is the number epochs to run the training for. Ran the training for several different iterations: 10, 20, 30, and 50. Each jump produced higher accuracy. Initial jump in accuracy is larger and the later ones are smaller. After a certain amount of accuracy (say, 99% for full model fine-tuning), extra accuracy comes very slowly (if at all) and with a lot of training expense. With M4 Max 128GB, it takes about 400 minutes (almost 7 hours) to run 50 epochs. So, for these experiments, the number of epochs is set at 50.</p>
 <p>Another hyperparameter that needs to be fine-tuned is the learning rate. If the learning rate is high, the accuracy of the model change violently from one epoch to the next. With high learning rate, the accuracy might be in arount 70% in one epoch and around 90% in the next followed by around 70% for the epoch after that. This high jumping back and forth could be reduced by reducing the learning rate. However, if the learning rate is too low, then the changes to the weights after each epoch will be very low. The accuracy will increase painfully slowly. That might require large number of epochs to get to the highest accuracy.</p>
 <p><strong>Learning Rate</strong></p>
@@ -11923,7 +12382,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="25.-Scenario-1:-Fine-Tuning-Classifier-">25. Scenario 1: Fine-Tuning Classifier <a id="25-scenario-1-fine-tuning-classifier"></a><a class="anchor-link" href="#25.-Scenario-1:-Fine-Tuning-Classifier-">¶</a></h2><p>In this scenario, just the final classifier layer is changed. It takes the same inputs as it did in the backbone model and outputs just 10 classes for digits instead of 1000 image classes. All the other weights in the model remain locked (will have requires_grad set to False) during the training. So, in this option only one layer is re-trained. However, that is fully connected (Linear) layer - it has 1.2 million parameters; remaining 2.9 million parameter will not be changed during the training.</p>
+<h2 id="24.-Scenario-1:-Fine-Tuning-Classifier-">24. Scenario 1: Fine-Tuning Classifier <a id="24-scenario-1-fine-tuning-classifier"></a><a class="anchor-link" href="#24.-Scenario-1:-Fine-Tuning-Classifier-">¶</a></h2><p>In this scenario, just the final classifier layer is changed. It takes the same inputs as it did in the backbone model and outputs just 10 classes for digits instead of 1000 image classes. All the other weights in the model remain locked (will have requires_grad set to False) during the training. So, in this option only one layer is re-trained. However, that is fully connected (Linear) layer - it has 1.2 million parameters; remaining 2.9 million parameter will not be changed during the training.</p>
 </div>
 </div>
 </div>
@@ -11932,14 +12391,16 @@ classifier.3.bias: 1,000
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [41]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Fine-tuning Scenario</span>
 <span class="n">experiment_classifier</span> <span class="o">=</span> <span class="s2">"scenario 1: fine-tune classifier"</span>
 
 <span class="c1"># Prepare backbone for this scenario</span>
-<span class="n">backbone_classifier</span> <span class="o">=</span> <span class="n">FinetuningModule</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="n">learning_rate</span><span class="p">)</span>
+<span class="n">backbone_classifier</span> <span class="o">=</span> <span class="n">FinetuningModule</span><span class="p">(</span>
+    <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="n">learning_rate</span>
+<span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -12136,7 +12597,7 @@ Testing Complete for: 'scenario 1: fine-tune classifier'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="25.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">25.1 Analytics: Scenario 1: Fine-Tuning Classifier<a class="anchor-link" href="#25.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">¶</a></h3><p>In this scenario, since least amount of changes are made to the existing weights, it also results in the lowest accuracy: 91.8% on testing dataset. It is not that bad because this is not a very complex image classification problem. Plus, it is relying on the pretrained weights from a large image dataset, which let the model learn shapes, textures, etc. that are part of the features of an image.</p>
+<h3 id="24.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">24.1 Analytics: Scenario 1: Fine-Tuning Classifier<a class="anchor-link" href="#24.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">¶</a></h3><p>In this scenario, since least amount of changes are made to the existing weights, it also results in the lowest accuracy: 91.8% on testing dataset. It is not that bad because this is not a very complex image classification problem. Plus, it is relying on the pretrained weights from a large image dataset, which let the model learn shapes, textures, etc. that are part of the features of an image.</p>
 <p>In predictions, it got all the nicely written (as written by more people, hence more samples) digits right. It got the sloppily written or ambiguous (room for interpretation) digits wrong.</p>
 <p>The validation accuracy continued to increase with more epochs of training, though very slowly after the first few epochs. The training loss continued to go down; this reduction in loss contributed to higher accuracy at the beginning than at the end.</p>
 </div>
@@ -12360,7 +12821,7 @@ Testing Complete for: 'scenario 1: fine-tune classifier'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="26.-Scenario-2:-Fine-Tuning-Classifier-plus-a-few-Layers-">26. Scenario 2: Fine-Tuning Classifier plus a few Layers <a id="26-scenario-2-fine-tuning-classifier-plus-a-few-layers"></a><a class="anchor-link" href="#26.-Scenario-2:-Fine-Tuning-Classifier-plus-a-few-Layers-">¶</a></h2><p>The final layer of classifier always needs to retrained because the original output was 1000 (for 1000 image classes) and new output needs to be 10 (for 10 digits). To accomodate this, the last layer needs to be redefined and retrained. On top of that, this second scenario gives an option to train a few more layers above the classifier layer. These are the features blocks. In this scenario you can set a number of these blocks to be fine-tuned.</p>
+<h2 id="25.-Scenario-2:-Fine-Tuning-Classifier-plus-a-few-Layers-">25. Scenario 2: Fine-Tuning Classifier plus a few Layers <a id="25-scenario-2-fine-tuning-classifier-plus-a-few-layers"></a><a class="anchor-link" href="#25.-Scenario-2:-Fine-Tuning-Classifier-plus-a-few-Layers-">¶</a></h2><p>The final layer of classifier always needs to retrained because the original output was 1000 (for 1000 image classes) and new output needs to be 10 (for 10 digits). To accomodate this, the last layer needs to be redefined and retrained. On top of that, this second scenario gives an option to train a few more layers above the classifier layer. These are the features blocks. In this scenario you can set a number of these blocks to be fine-tuned.</p>
 <p>In the example below, 3 features blocks are fine-tuned. That turns out 2.1 million parameters are to be fine-tuned and the remaining (about 2 million) parameters will not be touched during the training.</p>
 </div>
 </div>
@@ -12578,7 +13039,7 @@ Testing Complete for: 'scenario 2: fine-tune classifier plus'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="26.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">26.1 Analytics: Scenario 2: Fine-Tuning Classifier Plus<a class="anchor-link" href="#26.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">¶</a></h3><p>On 30 epochs of training, this scenario reached 97.4% of accuracy on testing dataset. Of the two wrong predictions with the previous model (just classifier fine-tuning), this model got one right. It could identify a sloppily written 6, but the 5 was a bit more sloppy.</p>
+<h3 id="25.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">25.1 Analytics: Scenario 2: Fine-Tuning Classifier Plus<a class="anchor-link" href="#25.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">¶</a></h3><p>On 30 epochs of training, this scenario reached 97.4% of accuracy on testing dataset. Of the two wrong predictions with the previous model (just classifier fine-tuning), this model got one right. It could identify a sloppily written 6, but the 5 was a bit more sloppy.</p>
 <p>After a few epochs, this model lost a bit of accuracy before regaining. As before, big accuracy jumps came in the earlier epochs and then slowed down or drifted downward. It is difficult to have big gains once the accuracy reached ~96%. Also like before, big drops in training loss came earlier, but slowed down later on.</p>
 </div>
 </div>
@@ -12799,7 +13260,7 @@ Testing Complete for: 'scenario 2: fine-tune classifier plus'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="27.-Scenario-3:-Fine-Tuning-the-Entire-Model-">27. Scenario 3: Fine-Tuning the Entire Model <a id="27-scenario-3-fine-tuning-the-entire-model"></a><a class="anchor-link" href="#27.-Scenario-3:-Fine-Tuning-the-Entire-Model-">¶</a></h2><p>In this case, the entire model will be fine-tuned. We will start the 4.2 million of the original parameters (except the classifier layer will be new). Once the training is completed, all these parameters will have been tuned.</p>
+<h2 id="26.-Scenario-3:-Fine-Tuning-the-Entire-Model-">26. Scenario 3: Fine-Tuning the Entire Model <a id="26-scenario-3-fine-tuning-the-entire-model"></a><a class="anchor-link" href="#26.-Scenario-3:-Fine-Tuning-the-Entire-Model-">¶</a></h2><p>In this case, the entire model will be fine-tuned. We will start the 4.2 million of the original parameters (except the classifier layer will be new). Once the training is completed, all these parameters will have been tuned.</p>
 </div>
 </div>
 </div>
@@ -13016,7 +13477,7 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="27.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">27.1 Analytics: Scenario 3: Fine-Tuning the Entire Model<a class="anchor-link" href="#27.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">¶</a></h3><p>In this scenario, weights in all the layers were allowed to be updated. Accuracy gains are big ending with a final number of 99.2%. Here, the model could predict both the sloppily written digits (6 and 5) correctly.</p>
+<h3 id="26.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">26.1 Analytics: Scenario 3: Fine-Tuning the Entire Model<a class="anchor-link" href="#26.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">¶</a></h3><p>In this scenario, weights in all the layers were allowed to be updated. Accuracy gains are big ending with a final number of 99.2%. Here, the model could predict both the sloppily written digits (6 and 5) correctly.</p>
 <p>Here by epoch 10, the model has reached very high validation accuracy and very low training loss. From there on (until epoch 30), the changes were small but continued to increase the accuracy. At this point, the wrong predictions are mostly very sloppily written digits or some that could be easily confused or some digits like 0 with a slash through it (not many people write like this, hence not many samples like this to learn from).</p>
 </div>
 </div>
@@ -13244,7 +13705,7 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_pagebreak" data-mime-type="text/markdown">
-<h1 id="IX.-Conclusion-">IX. Conclusion <a id="ix-conclusion"></a><a class="anchor-link" href="#IX.-Conclusion-">¶</a></h1><p>In this project we have taken a pretrained image classifier model named MobileNetV3 with large weights as the backbone. Then that model has been re-purpsed from pure image classifier to a hand-written digit classier. For this fine-tuning, MNIST digits dataset has been used. After preparing datasets with appropriate transformations, dataloaders have been prepared for training. Fine-tuned the model in three different scenarios for 10-epochs each. Resulting new model has been tested against test dataset that the model has not seen before for final accuracy score.</p>
+<h1 id="VIII.-Conclusion-">VIII. Conclusion <a id="viii-conclusion"></a><a class="anchor-link" href="#VIII.-Conclusion-">¶</a></h1><p>In this project we have taken a pretrained image classifier model named MobileNetV3 with large weights as the backbone. Then that model has been re-purpsed from pure image classifier to a hand-written digit classier. For this fine-tuning, MNIST digits dataset has been used. After preparing datasets with appropriate transformations, dataloaders have been prepared for training. Fine-tuned the model in three different scenarios for 10-epochs each. Resulting new model has been tested against test dataset that the model has not seen before for final accuracy score.</p>
 <p>Below various sets of wrong predictions made by all models are displayed. All three models provided wrong predictions to these hand-written digits. Looking at these hand-written digits, you can see why models (even humans) will find these samples are very sloppy, not just written differently. With this type samples, it is very difficult to achieve 100% accuracy with any model.</p>
 </div>
 </div>
@@ -13406,7 +13867,7 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="28.-Compare-Approaches-">28. Compare Approaches <a id="28-compare-approaches"></a><a class="anchor-link" href="#28.-Compare-Approaches-">¶</a></h2><p>Following is a plot for accuracies in models generated by the three fine-tuning experiments. Fine-tuning the full model resulted in accuracy upwards 98%. The first scenario of fine-tuning just one layer (this is the final classifier layer) yielded around 86% accuracy, which is still great because all the weights in all the previous layers (except the last one) are from the previous training from ImageNet. These weights were not touched in the current training/fine-tuning. And the scenario 2 of fine-tuning 3 more blocks of feature layers in addition to the last classifier layer resulted in accuracy in between: at around 94%.</p>
+<h2 id="27.-Compare-Approaches-">27. Compare Approaches <a id="27-compare-approaches"></a><a class="anchor-link" href="#27.-Compare-Approaches-">¶</a></h2><p>Following is a plot for accuracies in models generated by the three fine-tuning experiments. Fine-tuning the full model resulted in accuracy upwards 98%. The first scenario of fine-tuning just one layer (this is the final classifier layer) yielded around 86% accuracy, which is still great because all the weights in all the previous layers (except the last one) are from the previous training from ImageNet. These weights were not touched in the current training/fine-tuning. And the scenario 2 of fine-tuning 3 more blocks of feature layers in addition to the last classifier layer resulted in accuracy in between: at around 94%.</p>
 <p>In this case, fine-tuning more weights resulted in better accuracy. And 100% accuracy was not achieved because some of hand-written digits are hard to recognize even for humans. This can be seen from the mis-classified digits.</p>
 </div>
 </div>
