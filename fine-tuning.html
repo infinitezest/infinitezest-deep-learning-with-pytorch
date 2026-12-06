@@ -8524,14 +8524,17 @@ These models track how pixels/objects are moving between frames, useful in objec
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This section inspects a few different aspects of the model MobileNetV3 included in TorchVision Models. This inspection is done via <code>inspect</code> module in Python. Following are looked at further:</p>
-<ul>
+<p>TorchVision is open-source. The Python code for the models included with TorchVision can be found on GitHub at <a href="https://github.com/pytorch/vision/tree/main/torchvision/models">https://github.com/pytorch/vision/tree/main/torchvision/models</a>. However, when TorchVision is installed (<code>pip install torchvision</code>), these files are also available to inspect locally on your machine.</p>
+<p>This section inspects a few different aspects of the model MobileNetV3 included in TorchVision Models. This inspection is done via <code>inspect</code> module in Python.</p>
+<p>Following are looked at further:</p>
+<ol>
 <li>Source Files</li>
 <li>Classes in MobileNetV3</li>
-<li>Classes derived from nn.Module</li>
+<li>Classes derived from nn.Module MobileNetV3 file</li>
+<li>MRO (Hierarchy / Method Resolution Order) for nn components</li>
 <li>Methods in MobileNetV3 class</li>
 <li>Source</li>
-</ul>
+</ol>
 </div>
 </div>
 </div>
@@ -8542,8 +8545,58 @@ These models track how pixels/objects are moving between frames, useful in objec
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Source Files</strong>: Each of these models has a source file that includes main class for the model architecture plus other supporting classes.</p>
-<p><strong>Classes in MobileNetV3</strong>: This is a small list of classes for the architecture of the model as well as storing the weights.</p>
+<p><strong>1. Source Files</strong>:</p>
+<p>Each of these models has a source file that includes main class for the model architecture plus other supporting classes. MobileNet has gone through multiple versions: V1, V2, V3, V4, and V5. The versions V1, V2, and V3 are on TorchVision. V4 and V5 are on timm (Hugging Face reposotory).</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>File Name</th>
+<th>Research Paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MobileNetV1</td>
+<td>mobilenet.py</td>
+<td>MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications</td>
+</tr>
+<tr>
+<td>MobileNetV2</td>
+<td>mobilenetv2.py</td>
+<td>MobileNetV2: Inverted Residuals and Linear Bottlenecks</td>
+</tr>
+<tr>
+<td>MobileNetV3</td>
+<td>mobilenetv3.py</td>
+<td>Searching for MobileNetV3</td>
+</tr>
+<tr>
+<td>MobileNetV4</td>
+<td>mobilenetv3.py</td>
+<td>MobileNetV4 -- Universal Models for the Mobile Ecosystem</td>
+</tr>
+<tr>
+<td>MobileNetV5</td>
+<td>mobilenetv5.py</td>
+<td>No paper</td>
+</tr>
+</tbody>
+</table>
+<p>The latest version MobileNetV4 is implemented in the file mobilenetv3.py on timm:</p>
+<ul>
+<li><a href="https://github.com/huggingface/pytorch-image-models/blob/main/timm/models/mobilenetv3.py">https://github.com/huggingface/pytorch-image-models/blob/main/timm/models/mobilenetv3.py</a></li>
+</ul>
+<p>MobileNetV5 is also on timm, but this not a new architecture with a new paper, but an implementation for vision encoder for Google's Gemma 3n.</p>
+<p>This exercise uses MobileNetV3 implemented at:</p>
+<ul>
+<li><a href="https://github.com/pytorch/vision/blob/main/torchvision/models/mobilenetv3.py">https://github.com/pytorch/vision/blob/main/torchvision/models/mobilenetv3.py</a></li>
+</ul>
+<p>The research paper is on arXiv at:</p>
+<ul>
+<li><a href="https://arxiv.org/abs/1905.02244">https://arxiv.org/abs/1905.02244</a>.</li>
+</ul>
+<p>The model class used in this exercise, MobileNetV3, is defined in the module mobilenetv3, which is included in the torchvision.models library. We can get the source file for the model class by using inspect.getfile().</p>
 </div>
 </div>
 </div>
@@ -8552,20 +8605,16 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [138]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">source_file</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getfile</span><span class="p">(</span><span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">source_file</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getfile</span><span class="p">(</span><span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="o">.</span><span class="n">MobileNetV3</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span>
     <span class="n">Markdown</span><span class="p">(</span>
-        <span class="s2">"*1. Source File for MobileNetV3 architecture (from the current environment)*"</span>
+        <span class="s2">"*1. Source File for MobileNetV3 implementation (from the current environment)*"</span>
     <span class="p">)</span>
 <span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">source_file</span><span class="p">)</span>
-
-<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*2. Classes in MobileNetV3*"</span><span class="p">))</span>
-<span class="n">classes_in_mv3</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getmembers</span><span class="p">(</span><span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="p">,</span> <span class="n">inspect</span><span class="o">.</span><span class="n">isclass</span><span class="p">)</span>
-<span class="n">display</span><span class="p">(</span><span class="n">classes_in_mv3</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8578,7 +8627,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
-<p><em>1. Source File for MobileNetV3 architecture (from the current environment)</em></p>
+<p><em>1. Source File for MobileNetV3 implementation (from the current environment)</em></p>
 </div>
 </div>
 <div class="jp-OutputArea-child">
@@ -8588,6 +8637,59 @@ These models track how pixels/objects are moving between frames, useful in objec
 </pre>
 </div>
 </div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=17577447">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>2. Classes in MobileNetV3</strong>:</p>
+<p>This is a small list of classes used in building the model as well as storing the weights. We are interested in the following classes:</p>
+<p><em>Main Model Class:</em></p>
+<ul>
+<li>MobileNetV3</li>
+</ul>
+<p><em>Model Classes with Weights:</em></p>
+<ul>
+<li>MobileNet_V3_Large_Weights</li>
+<li>MobileNet_V3_Small_Weights</li>
+</ul>
+<p><em>Classes for building the model architecture:</em></p>
+<ul>
+<li>Conv2dNormActivation</li>
+<li>InvertedResidual (and InvertedResidualConfig)</li>
+<li>SELayer (for Squeeze Excitation)</li>
+</ul>
+<p>ImageClassification class is defined in torchvision.transforms._presets module. This class contains information about the images used to train this model: crop_size, resize_size, mean, std, etc. It can be used to convert a regular image to an image ready for inference from this model. For fine-tuning, this can be looked at to prepare the type of changes needed for the custom image set to be used in fine-tuning.</p>
+<p>These classes involved in the MobileNetV3 architecture are further described in the sections below.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=52e47bdb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [139]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Classes in the mobilenetv3 module</span>
+<span class="n">classes_in_mv3</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getmembers</span><span class="p">(</span><span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="p">,</span> <span class="n">inspect</span><span class="o">.</span><span class="n">isclass</span><span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*2. Classes in MobileNetV3*"</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">classes_in_mv3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
@@ -8623,7 +8725,20 @@ These models track how pixels/objects are moving between frames, useful in objec
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Classes derived from nn.Module</strong>: These are the main model class as well as layers. MobileNetV3 and InvertedResidual are the main classes from neural network perspective.</p>
+<p><strong>3. Classes derived from nn.Module</strong>:</p>
+<p>All the models, layers, blocks in the neural network module (torch.nn) are derived from nn.Module class. This class provides lot of base functionality like registering parameters, buffers, enabling or disabling autograd, registering hooks to capture the state at various points, saving and loading parameters, move parameters and model to GPU (or other devices), change the parameter data type (for example, reduce the precision), changing the state of the model to training or not, and setting up lot of dictionaries (for parameters, buffers, hooks, modules, etc.).</p>
+<p>If a class is derived from nn.Module, you can recognize it as some kind of neural network component. In this model, following neural network components are used:</p>
+<p>Model class:</p>
+<ul>
+<li>MobileNetV3</li>
+</ul>
+<p>Blocks (composed of neural network layers):</p>
+<ul>
+<li>Conv2dNormActivation</li>
+<li>InvertedResidual</li>
+<li>SELayer</li>
+</ul>
+<p>These are further discussed in the sections below.</p>
 </div>
 </div>
 </div>
@@ -8632,19 +8747,15 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [140]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*3. Classes derived from nn.Module*"</span><span class="p">))</span>
-<span class="n">module_subclasses</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">obj</span><span class="p">)</span> <span class="k">for</span> <span class="bp">cls</span><span class="p">,</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">classes_in_mv3</span> <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">module_subclasses</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="bp">cls</span> <span class="k">for</span> <span class="bp">cls</span><span class="p">,</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">classes_in_mv3</span> <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">)</span>
 <span class="p">]</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*3. Classes derived from nn.Module*"</span><span class="p">))</span>
 <span class="n">display</span><span class="p">(</span><span class="n">module_subclasses</span><span class="p">)</span>
-
-<span class="n">mobnetv3_cls</span> <span class="o">=</span> <span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="o">.</span><span class="n">MobileNetV3</span>
-
-<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*4. MRO (inheritance) for MobileNetV3 class*"</span><span class="p">))</span>
-<span class="n">display</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getmro</span><span class="p">(</span><span class="n">mobnetv3_cls</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -8663,23 +8774,88 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[('Conv2dNormActivation', torchvision.ops.misc.Conv2dNormActivation),
- ('ImageClassification', torchvision.transforms._presets.ImageClassification),
- ('InvertedResidual', torchvision.models.mobilenetv3.InvertedResidual),
- ('MobileNetV3', torchvision.models.mobilenetv3.MobileNetV3),
- ('SElayer', torchvision.ops.misc.SqueezeExcitation)]</pre>
+<pre>['Conv2dNormActivation',
+ 'ImageClassification',
+ 'InvertedResidual',
+ 'MobileNetV3',
+ 'SElayer']</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d6e7353e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>4. MRO (Hierarchy / Method Resolution Order) for nn components</strong></p>
+<p>With inspect.getmro() we can inspect the method resolution order (hierarchy) in the neural network components. Here, we look at MobileNetV3 (which is the model class) and InvertedResidual class (which is a creator of a neural network block composed of neural network layers). Both these are derived from <code>torch.nn.modules.module.Module</code> class.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=782fe2fb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [141]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span>
+    <span class="n">Markdown</span><span class="p">(</span>
+        <span class="s2">"*4. MRO (hierarchy / Method Resolution Order) for neural network components*"</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*MRO for Model class*"</span><span class="p">))</span>
+<span class="n">mobnetv3_cls</span> <span class="o">=</span> <span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="o">.</span><span class="n">MobileNetV3</span>
+<span class="n">display</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getmro</span><span class="p">(</span><span class="n">mobnetv3_cls</span><span class="p">))</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*MRO for Inverted Residual class*"</span><span class="p">))</span>
+
+<span class="n">inverted_residual_cls</span> <span class="o">=</span> <span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="o">.</span><span class="n">InvertedResidual</span>
+<span class="n">display</span><span class="p">(</span><span class="n">inspect</span><span class="o">.</span><span class="n">getmro</span><span class="p">(</span><span class="n">inverted_residual_cls</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p><em>4. MRO (hierarchy / Method Resolution Order) for neural network components</em></p>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
-<p><em>4. MRO (inheritance) for MobileNetV3 class</em></p>
+<p><em>MRO for Model class</em></p>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>(torchvision.models.mobilenetv3.MobileNetV3,
+ torch.nn.modules.module.Module,
+ object)</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
+<p><em>MRO for Inverted Residual class</em></p>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(torchvision.models.mobilenetv3.InvertedResidual,
  torch.nn.modules.module.Module,
  object)</pre>
 </div>
@@ -8693,8 +8869,10 @@ These models track how pixels/objects are moving between frames, useful in objec
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Methods in MobileNetV3 class</strong>: You will find the required <code>__init__</code> and <code>forward</code> methods. There is also a <code>_forward_impl</code> where the actual forward implementation resides.</p>
-<p><strong>Source</strong>: Source can be printed from inspect.getsourcelines()</p>
+<p><strong>5. Methods in MobileNetV3 class</strong>:</p>
+<p>The classes derived from nn.Module are required to implement two methods <code>__init__</code> (of course) and <code>forward()</code>. The structure here is that the constructor adds all the layers and components of the model. They are assigned to attributes defined in the class. In MobileNetV3, you will find 3 attributes in the init for this class: <code>self.features</code>, <code>self.avgpool</code>, and <code>self.classifier</code>. All the layers in this model are assigned to these attributes.</p>
+<p>And in the <code>forward()</code> method, the flow is defined. Flow is: how does the input (an image tensor) travel from one attribute (i.e. one set of layers) to the next. In this case, the input goes from self.features to self.avgpool to self.classifier. Here, the output of self.avgpool also gets flattened (torch.flatten) as a 1-dim tensor for classifier (nn.Linear layers). In forward(), a much more complex flow can be implemented: if-else blocks, going through the same layers/blocks as needed, etc.</p>
+<p>Here we have a private method <code>_forward_impl</code> where the actual forward implementation resides (forward() simply calls this private method).</p>
 </div>
 </div>
 </div>
@@ -8703,7 +8881,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [142]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*5. Methods in MobileNetV3 class*"</span><span class="p">))</span>
@@ -8712,10 +8890,6 @@ These models track how pixels/objects are moving between frames, useful in objec
     <span class="n">meth</span> <span class="k">for</span> <span class="n">meth</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">mobnetv3_functions</span> <span class="k">if</span> <span class="n">meth</span> <span class="ow">in</span> <span class="n">mobnetv3_cls</span><span class="o">.</span><span class="vm">__dict__</span>
 <span class="p">]</span>
 <span class="n">display</span><span class="p">(</span><span class="n">mobnetv3_methods</span><span class="p">)</span>
-
-<span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*6. A few Source Lines from MobileNetV3 class*"</span><span class="p">))</span>
-<span class="n">lines</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getsourcelines</span><span class="p">(</span><span class="n">mobnetv3_cls</span><span class="p">)</span>
-<span class="n">display</span><span class="p">([</span><span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">10</span><span class="p">]])</span>
 </pre></div>
 </div>
 </div>
@@ -8737,6 +8911,40 @@ These models track how pixels/objects are moving between frames, useful in objec
 <pre>['__init__', '_forward_impl', 'forward']</pre>
 </div>
 </div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d5bec27e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>6. Source</strong>:</p>
+<p>Finally, the source can be printed from inspect.getsourcelines(). Here, just the first 20 lines of MobileNetV3 are shown below. init has various parameters, e.g. num_classes is 1000 - these are 1000 categories of images that the model can classify; inverted residual config that provides how these residual blocks are to be made, etc.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c9444eff">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [143]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*6. A few Source Lines from MobileNetV3 class*"</span><span class="p">))</span>
+<span class="n">lines</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getsourcelines</span><span class="p">(</span><span class="n">mobnetv3_cls</span><span class="p">)</span>
+<span class="n">display</span><span class="p">([</span><span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">20</span><span class="p">]])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-OutputArea-output" data-mime-type="text/markdown" tabindex="0">
@@ -8755,7 +8963,17 @@ These models track how pixels/objects are moving between frames, useful in objec
  '        block: Optional[Callable[..., nn.Module]] = None,',
  '        norm_layer: Optional[Callable[..., nn.Module]] = None,',
  '        dropout: float = 0.2,',
- '        **kwargs: Any,']</pre>
+ '        **kwargs: Any,',
+ '    ) -&gt; None:',
+ '        """',
+ '        MobileNet V3 main class',
+ '',
+ '        Args:',
+ '            inverted_residual_setting (List[InvertedResidualConfig]): Network structure',
+ '            last_channel (int): The number of channels on the penultimate layer',
+ '            num_classes (int): Number of classes',
+ '            block (Optional[Callable[..., nn.Module]]): Module specifying inverted residual building block for mobilenet',
+ '            norm_layer (Optional[Callable[..., nn.Module]]): Module specifying the normalization layer to use']</pre>
 </div>
 </div>
 </div>
@@ -8789,7 +9007,9 @@ These models track how pixels/objects are moving between frames, useful in objec
 <p>In both cases, weights are loaded into the model with load_state_dict() method from nn.Module base class. The state dictionary (of all the trainable parameters and non-trainable buffers) is read from .pth files. These weights files are downloaded from pytorch.org (the download links are in the weight classes). By default, the progress parameter in these model builder functions is set to True, meaning, they show downloading progress bar.</p>
 <p>The default large weights for MobileNetV3 model are about 21MB. The file (.pth) is saved by default in the .cache folder (in the torch/hub folder), unless TORCH_HOME environment variable is set to a different folder.</p>
 <p>First time when the model weights are downloaded, you will see something like this:</p>
-<pre><code>Downloading: "https://download.pytorch.org/models/mobilenet_v3_large-5c1a4163.pth" to /Users/rammareddy/.cache/torch/hub/checkpoints/mobilenet_v3_large-5c1a4163.pth
+<pre><code>Downloading: "https://download.pytorch.org/models/mobilenet_v3_large-5c1a4163.pth" 
+to /Users/rammareddy/.cache/torch/hub/checkpoints/mobilenet_v3_large-5c1a4163.pth
+
 100%|██████████| 21.1M/21.1M [00:00&lt;00:00, 49.5MB/s]
 </code></pre>
 </div>
@@ -8800,7 +9020,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [125]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create_pretrained_model</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
