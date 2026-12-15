@@ -7640,7 +7640,8 @@ a.anchor-link {
 <li><a href="#27-scenario-3-fine-tuning-the-entire-model">Scenario 3: Fine-Tuning the Entire Model</a></li>
 </ol>
 <h4 id="VIII.-Conclusion">VIII. <a href="#viii-conclusion">Conclusion</a><a class="anchor-link" href="#VIII.-Conclusion">¶</a></h4><ol start="28">
-<li><a href="#28-comparing-approaches">Comparing Approaches</a></li>
+<li><a href="#28-wrong-predictions-from-all-models">Wrong Predictions from all Models</a></li>
+<li><a href="#29-comparing-approaches">Comparing Approaches</a></li>
 </ol>
 </div>
 </div>
@@ -11484,18 +11485,14 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>All the discussion above is consolidated below into five classes:</p>
-<ul>
-<li>FinetuningWeights</li>
-<li>FinetuningDataModule</li>
-<li>TransformedDataset</li>
-<li>FinetuningModule</li>
-<li>FinetuningTrainer</li>
-<li>FinetuningAnalytics</li>
-</ul>
+<p>All the discussion above is consolidated below into five classes. These are availablein finetuning.py file.</p>
 <p>These are somewhat modeled on LightningDataModule and LightningModule, which are lot more powerful, but they hide all this implementation. Plus the metrics in this case limited to calculated loss and accuracy (<code>torchmetrics</code> library is not used). The training_step method contains the entire training to be executed in one epoch. And the code for fit() method is written in the FinetuningTrainer class.</p>
-<p>In a typical LightningModule, you will define the model architecture. You will pass the number of layers of each type to construct a full model architecture. In our case, the model architecture is fully defined and available already (from MobileNetV3); in this case, the parameters are passed to the constructor to enable/disable layers for training.</p>
-<p>The FinetuningTrainer class is also limited compared to Trainer class in Lightning - no profiling, etc. There is no separate selection of hardware: it chooses CUDA, if one is available, then looks for MPS (MacBookPro laptop), and then finally to CPU. Needless to say, this code doesn't provide callback functionality.</p>
+<p><em>18. FinetuningWeights</em> We get the 'large' weights for MobileNetV3 trained model. These torchvision datasets come with some meta data like mean, standard deviation, the image size used in training this model, etc. These values are used in the transformations. This class is a wrapper to get those values.</p>
+<p><em>19. FinetuningDataModule</em> This class prepares the datasets, transformations, and dataloaders. This is the primary data preparation class.</p>
+<p><em>20. TransformedDataset</em> This is a small class that is derived from the Dataset class. Primary purpose of this class is to apply a different set of transformations for validation dataset.</p>
+<p><em>21. FinetuningModule</em> In a typical LightningModule, you will define the model architecture. You will pass the number of layers of each type to construct a full model architecture. In our case, the model architecture is fully defined and available already (from MobileNetV3); in this case, the parameters are passed to the constructor to enable/disable layers for training for different fine-tuning scenarios.</p>
+<p><em>22. FinetuningTrainer</em> The FinetuningTrainer class is also limited compared to Trainer class in Lightning - no profiling, etc. There is no separate selection of hardware: it chooses CUDA, if one is available, then looks for MPS (MacBookPro laptop), and then finally to CPU. Needless to say, this code doesn't provide callback functionality (meaning, you can't hook into the events that occur in training - an epoch done, training done, etc.)</p>
+<p><em>23. FinetuningAnalytics</em> Functionality for a set of charts, image grids, confusion matrices, etc. is added in this class. After training is completed for a particular fine-tuning scenario, these charts, image-grids, etc. are displayed for the fine-tuned model.</p>
 </div>
 </div>
 </div>
@@ -13056,6 +13053,21 @@ classifier.3.bias: 1,000
 <div align="center">
 <h1 id="VII.-Fine-Tuning-Scenarios-">VII. Fine-Tuning Scenarios <a id="viii-fine-tuning-scenarios"></a><a class="anchor-link" href="#VII.-Fine-Tuning-Scenarios-">¶</a></h1><!--latex \vspace{0.8em} latex-->
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f34193de">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>In this section various fine-tuning scenarios are run and analytics on how the model that came from the scenario works (accuracies, image grids for random samples, confusion matrices, etc.).</p>
+<p><em>24. Base Fine-Tuning Setup</em> All three fine-tuning scenarios have some common setup. For example, all of them run 50 epochs for training. Learning rate is consistently set at 0.001 and the same data is used for all the scenarios. Plus analytics is setup once for all the scenarios.</p>
+<p><em>25. Scenario 1: Fine-Tuning Classifier</em> In this scenario, just the last layer of the classifier (Linear layer) is changed to produce 10 logits (probabilities) for 10 classes (for 10 digits) in this exercise. Accuracy still exceeds 92%.</p>
+<p><em>26. Scenario 2: Fine-Tuning Classifier Plus a Few Layers</em> Here classifier and a few layers above it are fine-tuned. Here accuracy goes up to 97%+.</p>
+<p><em>27. Scenario 3: Fine-Tuning the Entire Model</em> All the original weights from the pretrained backbone are overwritten via training. We start with the original weights, though. The accuracy goes over 99%.</p>
 </div>
 </div>
 </div>
@@ -14641,7 +14653,33 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>In this project we have taken a pretrained image classifier model named MobileNetV3 with large weights as the backbone. Then that model has been re-purpsed from pure image classifier to a hand-written digit classier. For this fine-tuning, MNIST digits dataset has been used. After preparing datasets with appropriate transformations, dataloaders have been prepared for training. Fine-tuned the model in three different scenarios for 10-epochs each. Resulting new model has been tested against test dataset that the model has not seen before for final accuracy score.</p>
-<p>Below various sets of wrong predictions made by all models are displayed. All three models provided wrong predictions to these hand-written digits. Looking at these hand-written digits, you can see why models (even humans) will find these samples are very sloppy, not just written differently. With this type samples, it is very difficult to achieve 100% accuracy with any model.</p>
+<p><em>28. Wrong Predictions from all Models</em> Image grids show various digits that are misclassified all three models that were produced in the above scenarios. This helps in better understanding the bad samples in the datasets.</p>
+<p><em>29. Compare Approaches</em> A graph showing how accuracies changed from epoch to epoch for the models produced in all three scenarios.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=805382a5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_center celltag_pagebreak" data-mime-type="text/markdown">
+<div align="center">
+<h2 id="28.-Wrong-Predictions-from-all-Models-">28. Wrong Predictions from all Models <a id="28-wrong-predictions-from-all-models"></a><a class="anchor-link" href="#28.-Wrong-Predictions-from-all-Models-">¶</a></h2><!--latex \vspace{0.8em} latex-->
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0b63e392">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Below various sets of wrong predictions made by all models are displayed. All three models provided wrong predictions to these hand-written digits. Looking at these hand-written digits, you can see why models (even humans) will find these samples are very sloppy, not just written differently. With this type of samples, it is very difficult to achieve 100% accuracy with any model.</p>
+<p>In a real-world project, sample sets like this could be eliminated; or, if that is not possible, additional programs or human intervention could be added when these samples come in real operations.</p>
 </div>
 </div>
 </div>
@@ -14803,7 +14841,7 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_center celltag_pagebreak" data-mime-type="text/markdown">
 <div align="center">
-<h2 id="28.-Compare-Approaches-">28. Compare Approaches <a id="27-compare-approaches"></a><a class="anchor-link" href="#28.-Compare-Approaches-">¶</a></h2><!--latex \vspace{0.8em} latex-->
+<h2 id="29.-Compare-Approaches-">29. Compare Approaches <a id="29-compare-approaches"></a><a class="anchor-link" href="#29.-Compare-Approaches-">¶</a></h2><!--latex \vspace{0.8em} latex-->
 </div>
 </div>
 </div>
