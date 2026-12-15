@@ -7332,12 +7332,7 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
-    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
-    if(elkUrl) {
-      const elkLayouts = (await import(elkUrl)).default;
-      mermaid.registerLayoutLoaders(elkLayouts);
-    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7434,8 +7429,7 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
-      return `${SVG_XML_HEADER}${svg}`;
+      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
     }
 
 
@@ -7461,285 +7455,6 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
-
-
-  /**
-   * Named HTML entities with their decimal equivalent codes.
-   *
-   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
-   * */
-  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
-<!ENTITY aacute "&#225;">
-<!ENTITY Acirc "&#194;">
-<!ENTITY acirc "&#226;">
-<!ENTITY acute "&#180;">
-<!ENTITY AElig "&#198;">
-<!ENTITY aelig "&#230;">
-<!ENTITY Agrave "&#192;">
-<!ENTITY agrave "&#224;">
-<!ENTITY alefsym "&#8501;">
-<!ENTITY Alpha "&#913;">
-<!ENTITY alpha "&#945;">
-<!ENTITY amp "&#38;">
-<!ENTITY and "&#8869;">
-<!ENTITY ang "&#8736;">
-<!ENTITY Aring "&#197;">
-<!ENTITY aring "&#229;">
-<!ENTITY asymp "&#8776;">
-<!ENTITY Atilde "&#195;">
-<!ENTITY atilde "&#227;">
-<!ENTITY Auml "&#196;">
-<!ENTITY auml "&#228;">
-<!ENTITY bdquo "&#8222;">
-<!ENTITY Beta "&#914;">
-<!ENTITY beta "&#946;">
-<!ENTITY brvbar "&#166;">
-<!ENTITY bull "&#8226;">
-<!ENTITY cap "&#8745;">
-<!ENTITY Ccedil "&#199;">
-<!ENTITY ccedil "&#231;">
-<!ENTITY cedil "&#184;">
-<!ENTITY cent "&#162;">
-<!ENTITY Chi "&#935;">
-<!ENTITY chi "&#967;">
-<!ENTITY circ "&#710;">
-<!ENTITY clubs "&#9827;">
-<!ENTITY cong "&#8773;">
-<!ENTITY copy "&#169;">
-<!ENTITY crarr "&#8629;">
-<!ENTITY cup "&#8746;">
-<!ENTITY curren "&#164;">
-<!ENTITY dagger "&#8224;">
-<!ENTITY Dagger "&#8225;">
-<!ENTITY darr "&#8595;">
-<!ENTITY dArr "&#8659;">
-<!ENTITY deg "&#176;">
-<!ENTITY Delta "&#916;">
-<!ENTITY delta "&#948;">
-<!ENTITY diams "&#9830;">
-<!ENTITY divide "&#247;">
-<!ENTITY Eacute "&#201;">
-<!ENTITY eacute "&#233;">
-<!ENTITY Ecirc "&#202;">
-<!ENTITY ecirc "&#234;">
-<!ENTITY Egrave "&#200;">
-<!ENTITY egrave "&#232;">
-<!ENTITY empty "&#8709;">
-<!ENTITY emsp "&#8195;">
-<!ENTITY ensp "&#8194;">
-<!ENTITY epsilon "&#949;">
-<!ENTITY Epsilon "&#917;">
-<!ENTITY equiv "&#8801;">
-<!ENTITY Eta "&#919;">
-<!ENTITY eta "&#951;">
-<!ENTITY ETH "&#208;">
-<!ENTITY eth "&#240;">
-<!ENTITY Euml "&#203;">
-<!ENTITY euml "&#235;">
-<!ENTITY exist "&#8707;">
-<!ENTITY fnof "&#402;">
-<!ENTITY forall "&#8704;">
-<!ENTITY frac12 "&#189;">
-<!ENTITY frac14 "&#188;">
-<!ENTITY frac34 "&#190;">
-<!ENTITY frasl "&#8260;">
-<!ENTITY Gamma "&#915;">
-<!ENTITY gamma "&#947;">
-<!ENTITY ge "&#8805;">
-<!ENTITY gt "&#62;">
-<!ENTITY harr "&#8596;">
-<!ENTITY hArr "&#8660;">
-<!ENTITY hearts "&#9829;">
-<!ENTITY hellip "&#8230;">
-<!ENTITY Iacute "&#205;">
-<!ENTITY iacute "&#237;">
-<!ENTITY Icirc "&#206;">
-<!ENTITY icirc "&#238;">
-<!ENTITY iexcl "&#161;">
-<!ENTITY Igrave "&#204;">
-<!ENTITY igrave "&#236;">
-<!ENTITY image "&#8465;">
-<!ENTITY infin "&#8734;">
-<!ENTITY int "&#8747;">
-<!ENTITY Iota "&#921;">
-<!ENTITY iota "&#953;">
-<!ENTITY iquest "&#191;">
-<!ENTITY isin "&#8712;">
-<!ENTITY Iuml "&#207;">
-<!ENTITY iuml "&#239;">
-<!ENTITY Kappa "&#922;">
-<!ENTITY kappa "&#954;">
-<!ENTITY Lambda "&#923;">
-<!ENTITY lambda "&#955;">
-<!ENTITY lang "&#9001;">
-<!ENTITY laquo "&#171;">
-<!ENTITY larr "&#8592;">
-<!ENTITY lArr "&#8656;">
-<!ENTITY lceil "&#8968;">
-<!ENTITY ldquo "&#8220;">
-<!ENTITY le "&#8804;">
-<!ENTITY lfloor "&#8970;">
-<!ENTITY lowast "&#8727;">
-<!ENTITY loz "&#9674;">
-<!ENTITY lrm "&#8206;">
-<!ENTITY lsaquo "&#8249;">
-<!ENTITY lsquo "&#8216;">
-<!ENTITY lt "&#60;">
-<!ENTITY macr "&#175;">
-<!ENTITY mdash "&#8212;">
-<!ENTITY micro "&#181;">
-<!ENTITY middot "&#183;">
-<!ENTITY minus "&#8722;">
-<!ENTITY Mu "&#924;">
-<!ENTITY mu "&#956;">
-<!ENTITY nabla "&#8711;">
-<!ENTITY nbsp "&#160;">
-<!ENTITY ndash "&#8211;">
-<!ENTITY ne "&#8800;">
-<!ENTITY ni "&#8715;">
-<!ENTITY not "&#172;">
-<!ENTITY notin "&#8713;">
-<!ENTITY nsub "&#8836;">
-<!ENTITY Ntilde "&#209;">
-<!ENTITY ntilde "&#241;">
-<!ENTITY Nu "&#925;">
-<!ENTITY nu "&#957;">
-<!ENTITY Oacute "&#211;">
-<!ENTITY oacute "&#243;">
-<!ENTITY Ocirc "&#212;">
-<!ENTITY ocirc "&#244;">
-<!ENTITY OElig "&#338;">
-<!ENTITY oelig "&#339;">
-<!ENTITY Ograve "&#210;">
-<!ENTITY ograve "&#242;">
-<!ENTITY oline "&#8254;">
-<!ENTITY Omega "&#937;">
-<!ENTITY omega "&#969;">
-<!ENTITY Omicron "&#927;">
-<!ENTITY omicron "&#959;">
-<!ENTITY oplus "&#8853;">
-<!ENTITY or "&#8870;">
-<!ENTITY ordf "&#170;">
-<!ENTITY ordm "&#186;">
-<!ENTITY Oslash "&#216;">
-<!ENTITY oslash "&#248;">
-<!ENTITY Otilde "&#213;">
-<!ENTITY otilde "&#245;">
-<!ENTITY otimes "&#8855;">
-<!ENTITY Ouml "&#214;">
-<!ENTITY ouml "&#246;">
-<!ENTITY para "&#182;">
-<!ENTITY part "&#8706;">
-<!ENTITY permil "&#8240;">
-<!ENTITY perp "&#8869;">
-<!ENTITY Phi "&#934;">
-<!ENTITY phi "&#966;">
-<!ENTITY Pi "&#928;">
-<!ENTITY pi "&#960;">
-<!ENTITY piv "&#982;">
-<!ENTITY plusmn "&#177;">
-<!ENTITY pound "&#163;">
-<!ENTITY prime "&#8242;">
-<!ENTITY Prime "&#8243;">
-<!ENTITY prod "&#8719;">
-<!ENTITY prop "&#8733;">
-<!ENTITY Psi "&#936;">
-<!ENTITY psi "&#968;">
-<!ENTITY quot "&#34;">
-<!ENTITY radic "&#8730;">
-<!ENTITY rang "&#9002;">
-<!ENTITY raquo "&#187;">
-<!ENTITY rarr "&#8594;">
-<!ENTITY rArr "&#8658;">
-<!ENTITY rceil "&#8969;">
-<!ENTITY rdquo "&#8221;">
-<!ENTITY real "&#8476;">
-<!ENTITY reg "&#174;">
-<!ENTITY rfloor "&#8971;">
-<!ENTITY Rho "&#929;">
-<!ENTITY rho "&#961;">
-<!ENTITY rlm "&#8207;">
-<!ENTITY rsaquo "&#8250;">
-<!ENTITY rsquo "&#8217;">
-<!ENTITY sbquo "&#8218;">
-<!ENTITY Scaron "&#352;">
-<!ENTITY scaron "&#353;">
-<!ENTITY sdot "&#8901;">
-<!ENTITY sect "&#167;">
-<!ENTITY shy "&#173;">
-<!ENTITY Sigma "&#931;">
-<!ENTITY sigma "&#963;">
-<!ENTITY sigmaf "&#962;">
-<!ENTITY sim "&#8764;">
-<!ENTITY spades "&#9824;">
-<!ENTITY sub "&#8834;">
-<!ENTITY sube "&#8838;">
-<!ENTITY sum "&#8721;">
-<!ENTITY sup "&#8835;">
-<!ENTITY sup1 "&#185;">
-<!ENTITY sup2 "&#178;">
-<!ENTITY sup3 "&#179;">
-<!ENTITY supe "&#8839;">
-<!ENTITY szlig "&#223;">
-<!ENTITY Tau "&#932;">
-<!ENTITY tau "&#964;">
-<!ENTITY there4 "&#8756;">
-<!ENTITY Theta "&#920;">
-<!ENTITY theta "&#952;">
-<!ENTITY thetasym "&#977;">
-<!ENTITY thinsp "&#8201;">
-<!ENTITY THORN "&#222;">
-<!ENTITY thorn "&#254;">
-<!ENTITY tilde "&#732;">
-<!ENTITY times "&#215;">
-<!ENTITY trade "&#8482;">
-<!ENTITY Uacute "&#218;">
-<!ENTITY uacute "&#250;">
-<!ENTITY uarr "&#8593;">
-<!ENTITY uArr "&#8657;">
-<!ENTITY Ucirc "&#219;">
-<!ENTITY ucirc "&#251;">
-<!ENTITY Ugrave "&#217;">
-<!ENTITY ugrave "&#249;">
-<!ENTITY uml "&#168;">
-<!ENTITY upsih "&#978;">
-<!ENTITY Upsilon "&#933;">
-<!ENTITY upsilon "&#965;">
-<!ENTITY Uuml "&#220;">
-<!ENTITY uuml "&#252;">
-<!ENTITY weierp "&#8472;">
-<!ENTITY Xi "&#926;">
-<!ENTITY xi "&#958;">
-<!ENTITY Yacute "&#221;">
-<!ENTITY yacute "&#253;">
-<!ENTITY yen "&#165;">
-<!ENTITY Yuml "&#376;">
-<!ENTITY yuml "&#255;">
-<!ENTITY Zeta "&#918;">
-<!ENTITY zeta "&#950;">
-<!ENTITY zwj "&#8205;">
-<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
-
-  /**
-   * A reasonably strict xml declaration.
-   */
-  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
-
-  /**
-   * The beginning of the XML doctype declaration.
-   */
-  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
-
-  /**
-   * The end of the XML docype declaration.
-   */
-  const DOCTYPE_END = ']>';
-
-  /**
-   * A full header for an SVG XML document.
-   */
-  const SVG_XML_HEADER = `${XML_DECL}
-    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -8002,7 +7717,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Main PyTorch Libraries</span>
@@ -8042,7 +7757,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [259]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># PyTorch Data utilities</span>
@@ -8079,7 +7794,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Torchvision: Built-in Datasets and Transforms, Pretrained Models</span>
@@ -8108,7 +7823,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Information about model architecture</span>
@@ -8143,7 +7858,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Raw Images and Data outside PyTorch</span>
@@ -8182,7 +7897,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Display, Plots</span>
@@ -8221,7 +7936,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Python Modules/Classes</span>
@@ -8260,7 +7975,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Custom Library</span>
@@ -8357,7 +8072,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Classification of TorchVision Models</span>
@@ -8460,7 +8175,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*Pie Chart of Models in TorchVision by Classification*"</span><span class="p">))</span>
@@ -8606,7 +8321,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [138]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">source_file</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">getfile</span><span class="p">(</span><span class="n">tv_models</span><span class="o">.</span><span class="n">mobilenetv3</span><span class="o">.</span><span class="n">MobileNetV3</span><span class="p">)</span>
@@ -8674,7 +8389,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [139]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Classes in the mobilenetv3 module</span>
@@ -8748,7 +8463,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [140]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">module_subclasses</span> <span class="o">=</span> <span class="p">[</span>
@@ -8801,7 +8516,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [144]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span>
@@ -8881,7 +8596,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [142]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*5. Methods in MobileNetV3 class*"</span><span class="p">))</span>
@@ -8930,7 +8645,7 @@ These models track how pixels/objects are moving between frames, useful in objec
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [143]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*6. A few Source Lines from MobileNetV3 class*"</span><span class="p">))</span>
@@ -9027,7 +8742,7 @@ to /Users/rammareddy/.cache/torch/hub/checkpoints/mobilenet_v3_small-047dcff4.pt
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [146]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create_pretrained_model</span><span class="p">(</span><span class="n">large_weights</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">:</span>
@@ -9159,7 +8874,7 @@ to /Users/rammareddy/.cache/torch/hub/checkpoints/mobilenet_v3_small-047dcff4.pt
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [255]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Just 1 image with 3 channels and a size of 224x224</span>
@@ -9249,7 +8964,7 @@ to /Users/rammareddy/.cache/torch/hub/checkpoints/mobilenet_v3_small-047dcff4.pt
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [306]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">display_model_summary</span><span class="p">(</span>
@@ -9314,7 +9029,7 @@ to /Users/rammareddy/.cache/torch/hub/checkpoints/mobilenet_v3_small-047dcff4.pt
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [324]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">display_params_flops</span><span class="p">(</span>
@@ -9389,7 +9104,7 @@ Larger model has 5.4 million parameters with 433 million FLOPs for one inference
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [325]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display_params_flops</span><span class="p">(</span><span class="n">large</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -9583,7 +9298,7 @@ MobileNetV3.features    109.793M     97.14%
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [331]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display_params_flops</span><span class="p">(</span><span class="n">large</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -10127,6 +9842,7 @@ MobileNetV3.features.9      8.917M      7.89%
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <img alt="Image of Inverted Residual with params" src="inverted_residual.png" width="400"/>
+<!--latex \includegraphics[width=0.6\linewidth]{inverted_residual.png} latex-->
 </div>
 </div>
 </div>
@@ -10177,7 +9893,7 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [330]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [30]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span>
@@ -10302,9 +10018,9 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>This is the final block in MobileNetV3 model ('classifier Head'). It takes a familiar structure of a classifier block:</p>
 <p>Fully Connected Layer -&gt; Activation Layer -&gt; Dropout -&gt; Final Fully Connected Layer with outputs for number of classes</p>
-<p>Which in this case is (all these layers inside a Sequential so that they execute one after the other):</p>
+<p>In this case all these layers are placed inside a Sequential container and assigned to a variable:</p>
 <p>Sequential(Linear -&gt; Hardswish -&gt; Dropout -&gt; Linear)</p>
-<p>After the flattening of the output from features block, you come to 960 input features for the first linear layer. After an activation layer and a dropout of 0.2 probability, final Linear layer outputs 1000 numbers. These correspond to 1000 classes from the ImageNet image classes.</p>
+<p>After the flattening of the output from features block, you come to 960 input features for the first linear layer. After an activation layer and a dropout of 0.2 probability, final Linear layer outputs 1000 numbers. These correspond to 1000 classes from the ImageNet image classes. These layers are further discussed below.</p>
 </div>
 </div>
 </div>
@@ -10313,7 +10029,7 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [296]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [31]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"**Classifier Head - the final block of MobileNetV3**"</span><span class="p">))</span>
@@ -10381,12 +10097,12 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Classifier block has just two Linear layers. These two layers have about 2.5 million parameters, surprisingly. That's because these are 'fully connected' layers.</p>
-<p><strong>8.1 First Linear Layer:</strong></p>
+<p>Classifier block has just two Linear layers that have weights and biases. These two layers have about 2.5 million parameters, surprisingly. That's because these are 'fully connected' layers. The large model is discussed below; small model has the same structure but fewer parameters.</p>
+<p><strong>7.1 First Linear Layer:</strong></p>
 <p><code>(0): Linear(in_features=960, out_features=1280, bias=True)</code></p>
 <p>This Linear layer has 960 inputs (so, these are: x0, x1, x2 ... x959). So, there will be 960 weights (w0, w1, w2, ... w959) and 1 bias. And there are 1280 outputs from this layer. That means there are 1280 units ('neurons'), each with 960 weights and 1 bias.</p>
 <p>So, total parameters (weights+biases) at this linear layer = (960 + 1) * 1280 = 1,230,080</p>
-<p><strong>8.2 Activation and Dropout Layers:</strong></p>
+<p><strong>7.2 Activation and Dropout Layers:</strong></p>
 <pre><code>(1): Hardswish()
 (2): Dropout(p=0.2, inplace=True)
 </code></pre>
@@ -10394,6 +10110,7 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 <p>Similarly Dropout doesn't use any weights. Each value has 20% probability of getting set to 0 (if p=0.2) and the remaining values are multiplied by 1/(1-p). Here that value is 1/(1-0.2) = 1/0.8 = 1.25. So, each of the unchanged values are multiplied by 1.25.</p>
 <p><strong>8.3 Second Linear Layer:</strong></p>
 <p><code>(3): Linear(in_features=1280, out_features=1000, bias=True)</code></p>
+<p>This is the final layer that outputs the logits (converted to probabilities) for the 1000 classes in ImageNet dataset. Class with highest probability becomes the prediction for that input image. In the fine-tuned version, we have only 10 classes (digits 0 through 90). This final layer will be changed to out_features=10 to the logits/predictions for our new scenario.</p>
 </div>
 </div>
 </div>
@@ -10423,6 +10140,7 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 <li>classifier layers</li>
 </ul>
 <p>Total number of parameters are about 5.5 million for the MobileNetV3 (large) model. Features layers have about 3 million parameters and Classifier layers have about 2.5 million parameters. Features block has large number of layers (the ones with parameters are Conv2d and BatchNorm2d). In the Classifier block, only Linear layers have parameters.</p>
+<p>In the earlier sections, we used the utility torchinfo.summary() to get the parameter info. Here, the parameters are counted in more direct way (obtaining parameters from the layer names).</p>
 </div>
 </div>
 </div>
@@ -10431,7 +10149,7 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [201]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [32]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">param_count</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">,</span> <span class="n">section</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -10465,7 +10183,7 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [212]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [33]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">param_dict</span> <span class="o">=</span> <span class="p">{</span>
@@ -10542,12 +10260,16 @@ Now number of layers are reduced (projected) back to the original - 960 to 160. 
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This is the last linear layer. The parameters here are:</p>
-<p>(1280 + 1) * 1000 = 1,281,000</p>
-<p><strong>4. Total Parameters at Classifier Layers:</strong></p>
-<p>Linear 1 = 1,230,080
-Linear 2 = 1,281,000</p>
-<p>Total = 2,511,080</p>
+<p><strong>Total Parameters at Classifier Layers:</strong></p>
+<p>Each 'neuron' has one weight for an input (960 for the first Linear layer) plus 1 bias for this neuron. And the number of neurons at this Linear layer will be equal to the number of out_features (1280 for the first Linear layer). So, calculation for the number of parameters (weights + biases) at each of these layers is as follows:</p>
+<p>Linear 1:
+Weights = 960 * 1280 = 1,228,800
+Biases = 1 * 1280 = 1,280
+Total = 1,230,080</p>
+<p>Linear 2: (1280 + 1) * 1000 = 1,281,000</p>
+<p>So, the total number of parameters (for the larger model) is a massive 2.5 million:</p>
+<p>Total = 1,230,080 + 1,281,000 = 2,511,080</p>
+<p>Code for weights and biases at the Linear laysers in the Classifier layer are shown below.</p>
 </div>
 </div>
 </div>
@@ -10556,10 +10278,10 @@ Linear 2 = 1,281,000</p>
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [34]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># 2. Parameters in the Classifier Layers</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Parameters in the Classifier Layers</span>
 <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"*Parameters in Classifier Layer:*"</span><span class="p">))</span>
 <span class="n">params</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">param</span><span class="p">)</span>
@@ -10615,9 +10337,9 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>In fine-tuning, changes to the model architecture involves two things:</p>
+<p>In this fine-tuning exercise, changes to the model architecture involves two things:</p>
 <ul>
-<li>Creating a new classifier layer</li>
+<li>Creating a new final classifier layer</li>
 <li>Turning on requires_grad for select layers</li>
 </ul>
 </div>
@@ -10630,6 +10352,7 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>9.1 Creating a new final classifier layer</strong></p>
 <p>The original model was trained to recognize 1000 classes of images. So, final classifier layer (an nn.Linear layer) has 1000 output features for that layer. The new fine-tuned model only outputs 10 classes (for 10 digits). So, that Linear layer needs to replaced with 10 out features (the in-features remain the same as before, so that none of the architecture before this layer changes).</p>
 </div>
 </div>
@@ -10671,7 +10394,8 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Then we would first turn off the requires_grad for all the parameters in the features layers above the classifier layers. After that we would turn on according to our fine-tuning scenario. We might turn on requires_grad for only a few features layers or the entire model. Accordingly the parameters (weights and biases) in those layers will be modified during the fine-tuning training loop. Remaining weights (with requires_grad=False) will not change - they will be the same weights as in the original MobileNetV3 model.</p>
+<p><strong>9.2 Turning on requires_grad for select layers</strong></p>
+<p>Then we would first turn off the requires_grad for all the parameters in the features layers above the classifier layers. After that we would turn on according to our fine-tuning scenario. We might turn on requires_grad for only a few features layers or the entire model. Accordingly the parameters (weights and biases) in those layers will be modified during the fine-tuning training loop. Remaining weights (with requires_grad=False) will not change - they will retain the same weights as in the original MobileNetV3 model.</p>
 </div>
 </div>
 </div>
@@ -10680,7 +10404,7 @@ classifier.3.bias: 1,000
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [35]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">turn_off_gradients_all_features_layers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -10715,6 +10439,22 @@ classifier.3.bias: 1,000
 <div align="center">
 <h1 id="IV.-Data-Preparation-">IV. Data Preparation <a id="iv-data-preparation"></a><a class="anchor-link" href="#IV.-Data-Preparation-">¶</a></h1><!--latex \vspace{0.8em} latex-->
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c0fbdc47">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>For fine-tuning a model, we need the data that facilitates the new inference. We also need to prepare that data to fine-tune the backbone (the base model). This section discusses the following:</p>
+<p>In <em>10. Fine-tuning Data (MNIST Digits Datasets)</em>, we download the images for hand-written digits. The <code>torchvision.datasets</code> library has several datasets that are ready to use in PyTorch programs; we can download the data into Dataset classes that form the basis of DataLoader, which supplies the batches in training loop. He we checkout the size of training and testing datasets. Some random sample images are displayed in an image grid using Matplotlib.</p>
+<p>In <em>11. Splitting into Training and Validation Datasets</em>, we split the training dataset into training and validation. The MNIST data in torchvision only provides two datasets - training and testing. For our fine-tuning purpose, we need three data sets: training, validation, and testing. The validation dataset is used within the training loop on each epoch to see how the accuracy of the model at that point is changing. And the testing dataset is used to get accuracy metrics on the trained model.</p>
+<p>In <em>12. Transformations for Datasets</em>, two types of transformation are defined: basic transformations and augmentation transformations. In order for the images to be used in this model (either for training or for inference), they need to be of certain size and tensors (as opposed to image pixel arrays). All these necessary transformations are defined in this basic transformations list. The augmentation transformations defines some simple changes to images which enhance the training. In fact, these small changes create new images and 'augment' the dataset (i.e. more samples than the original are now available.)</p>
+<p>In <em>13. Applying the Transformations to Datasets</em>, the above transformations are applied to the appropriate datasets. For training dataset, we will apply augmentation transformations so that the model can better train with extra samples. In validation and testing dataset, we only need to apply basic transformations. Since validation dataset is split from the original big training dataset, we need to create another Dataset subclass and apply the basic transformations there.</p>
+<p>In <em>14. Preparing the DataLoaders</em>, dataloaders for the above datasets are made. Dataloaders will provide samples of a batch size (say, 64 or 128 or 256, etc. number of images per batch) during the training loop for the model to train on. Depending on the available memory and GPU capacity, higher batch size make the training go faster.</p>
 </div>
 </div>
 </div>
@@ -11462,12 +11202,10 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Now that the model architecture has been finalized and data for fine-tuning is ready, we need to do the training (or fine-tuning). Following steps are needed for training preparation:</p>
-<ul>
-<li>Setup Device</li>
-<li>Prepare loss function and optimizer</li>
-<li>Create fine-tuning loop</li>
-<li>Create prediction/inference functionality</li>
-</ul>
+<p>In <em>15. Setup Device</em>, the device to be used is prepared. If no GPUs are available, CPU will be used. Obviously, the training will be slower. If a <code>cuda</code> GPU is available, that's used. This training is done on MacBookPro; the device used here is <code>mps</code>.</p>
+<p>In <em>16. Prepare loss function and optimizer</em>, loss function and optimizer are defined. With the current weights and biases in the model, the error (loss) for the inference on the current batch is calculated and then through backpropagation, gradients for the parameters are calculated. Then the optimizer adjusts the parameter based on the chosen algorithm.</p>
+<p>In <em>17. Create fine-tuning loop</em>, one loop of training and validation are discussed.</p>
+<p>In <em>18. Create prediction/inference functionality</em>, the validation functionality (i.e. getting the inference as the model is training or after it is trained) is discussed.</p>
 </div>
 </div>
 </div>
@@ -11479,7 +11217,7 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_center celltag_pagebreak" data-mime-type="text/markdown">
 <div align="center">
-<h2 id="15.-Settingup-Device-">15. Settingup Device <a id="15-settingup-device"></a><a class="anchor-link" href="#15.-Settingup-Device-">¶</a></h2><!--latex \vspace{0.8em} latex-->
+<h2 id="15.-Setup-Device-">15. Setup Device <a id="15-setup-device"></a><a class="anchor-link" href="#15.-Setup-Device-">¶</a></h2><!--latex \vspace{0.8em} latex-->
 </div>
 </div>
 </div>
@@ -11550,7 +11288,7 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_center celltag_pagebreak" data-mime-type="text/markdown">
 <div align="center">
-<h2 id="16.-Preparing-loss-function-and-optimizer-">16. Preparing loss function and optimizer <a id="16-preparing-loss-function-and-optimizer"></a><a class="anchor-link" href="#16.-Preparing-loss-function-and-optimizer-">¶</a></h2><!--latex \vspace{0.8em} latex-->
+<h2 id="16.-Prepare-loss-function-and-optimizer-">16. Prepare loss function and optimizer <a id="16-prepare-loss-function-and-optimizer"></a><a class="anchor-link" href="#16.-Prepare-loss-function-and-optimizer-">¶</a></h2><!--latex \vspace{0.8em} latex-->
 </div>
 </div>
 </div>
@@ -11606,7 +11344,7 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput celltag_center celltag_pagebreak" data-mime-type="text/markdown">
 <div align="center">
-<h2 id="17.-Creating-Fine-Tuning-Loop-">17. Creating Fine-Tuning Loop <a id="17-creating-fine-tuning-loop"></a><a class="anchor-link" href="#17.-Creating-Fine-Tuning-Loop-">¶</a></h2><!--latex \vspace{0.8em} latex-->
+<h2 id="17.-Create-Fine-Tuning-Loop-">17. Create Fine-Tuning Loop <a id="17-create-fine-tuning-loop"></a><a class="anchor-link" href="#17.-Create-Fine-Tuning-Loop-">¶</a></h2><!--latex \vspace{0.8em} latex-->
 </div>
 </div>
 </div>
@@ -11620,23 +11358,24 @@ classifier.3.bias: 1,000
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The fine-tuning loop is created in two steps. First there is a training_step() as shown in the cell below. This takes one batch of samples and calculates the loss for that batch and does a backpropagation and applies the adjustments from the optimizer. This is in the FinetuningDataModule class listed below. This class also has methods for one validation step and one testing step.</p>
 <p>These step methods are run from the trainer (an instance of FinetuningTrainer class) object from the fit() method. This method has a loop like the following which runs the training for a specified number of epochs. In each epoch, a batch full of samples are obtained from the training dataloader and fed to training step, which does the loss calculation, backpropagation, and adjusting the model weights.</p>
-<pre><code>    for epoch in range(self.epochs):
-        # Training
-        loss_epoch = 0.0
+<pre><code>for epoch in range(self.epochs):
+    # Training
+    loss_epoch = 0.0
 
-        pbar_train = tqdm(
-            iterable=self.train_dataloader,
-            desc="training",
-            unit="batches",
-            leave=False,
+    pbar_train = tqdm(
+        iterable=self.train_dataloader,
+        desc="training",
+        unit="batches",
+        leave=False,
+    )
+    loss_epoch_avg = 0.0
+
+    for idx_train, (inputs, labels) in enumerate(pbar_train):
+        inputs, labels = inputs.to(self.device), labels.to(self.device)
+        loss_step = self.module.training_step(
+            inputs=inputs, labels=labels
         )
-        loss_epoch_avg = 0.0
-
-        for idx_train, (inputs, labels) in enumerate(pbar_train):
-            inputs, labels = inputs.to(self.device), labels.to(self.device)
-            loss_step = self.module.training_step(
-                inputs=inputs, labels=labels
-            )</code></pre>
+</code></pre>
 </div>
 </div>
 </div>
