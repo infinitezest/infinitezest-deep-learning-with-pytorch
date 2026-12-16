@@ -7815,7 +7815,10 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>1.4 Model Info</strong></p>
-<p>There is powerful utility called <code>torchinfo</code> that provides detailed information about a model. This info includes architecture (what layers make up the model), input and output shapes at each layer, how much processing (Mult-Adds) happens at each layer, as well as the overall summary (total number of parameters, etc.)</p>
+<p><code>torchinfo</code></p>
+<ul>
+<li>There is powerful utility called <code>torchinfo</code> that provides detailed information about a model. This info includes architecture (what layers make up the model), input and output shapes at each layer, how much processing (Mult-Adds) happens at each layer, as well as the overall summary (total number of parameters, etc.)</li>
+</ul>
 </div>
 </div>
 </div>
@@ -7889,6 +7892,10 @@ a.anchor-link {
 </li>
 <li><p><code>matplotlib</code>: Popular plotting library for python. Plots for loss-accuracy, comparing accuracy across models are rendered with matplotlib. Image grids (showing multiple images in a tabular fashion) are also done with matplotlib.</p>
 </li>
+<li><p><code>sklearn.metrics.confusion_matrix</code>: This is a table that has classes (the true labesl) as rows. For each class, the number of predictions by each class are listed as columns. So, if we have 0 through 9 as classes, they will be rows. And there will be 10 columns with each listing the number of predictions as that class. So, the diagonal will list all the correct predictions.</p>
+</li>
+<li><p><code>seaborn</code>: Used to display the heatmap for the above confusion_matrix.</p>
+</li>
 </ul>
 </div>
 </div>
@@ -7920,13 +7927,19 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>1.7 Python Modules and Classes</strong></p>
-<p><code>math, random, inspect</code></p>
+<p><code>math, random, inspect, typing, pathlib, pathvalidate</code></p>
 <ul>
 <li><p><code>math</code>: For various math functions.</p>
 </li>
 <li><p><code>randome</code>: A psuedo-random number generator.</p>
 </li>
 <li><p><code>inspect</code>: Introspection library. You can get the runtime info on Python objects, much more than built-in functions like dir(), type(), getattr(), etc.</p>
+</li>
+<li><p><code>typing</code>: This library is used for type hints. These are used in function/method declarations.</p>
+</li>
+<li><p><code>pathlib</code>: Modern way of dealing with the filesystem. Used for checking if a path exists, making a directory, etc.</p>
+</li>
+<li><p><code>pathvalidate</code>: The function <code>sanitize_filename</code> is used to create create a valid filename from a string (for example, create a valid model file name from the string "Scenario 1: Fine-tune Classifier")</p>
 </li>
 </ul>
 </div>
@@ -7947,7 +7960,6 @@ a.anchor-link {
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathvalidate</span><span class="w"> </span><span class="kn">import</span> <span class="n">sanitize_filename</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Sequence</span>
 </pre></div>
 </div>
 </div>
@@ -11642,7 +11654,7 @@ classifier.3.bias: 1,000
 <p>FinetuningDataModule class contains all the necessary functionality for preparing the data. It downloads the training and test datasets. Then the training dataset is split into training and validation datasets. All three datasets will be made into three dataloaders with the given batchsize.</p>
 <p>This class also defines base and augmentation transformations.</p>
 <p>The base transformations are the required transformation to make the digits images ready for feeding into the training loop. They include adjusting the orientation in original images, resizing, converting the image data into tensors, and finally normalizing them.</p>
-<p>The augmentation transformation includes transformations to make new samples. Even though this functionality is added here, it is not used in preparing new images. Reason being the transformations are not helping (for example rotating is one of the typical augmentation applied; but if 6 is rotated, it's going to be 9 - heavily messing with the accuracy of the model).</p>
+<p>The augmentation transformation includes transformations to make new samples. Very few augmentation transformations are used (small random affine and perspective are used). Some additional transformations like rotation are added but commented out. Not all transformations are helpful: for example, if 6 is rotated, it's going to be 9 - heavily messing with the accuracy of the model.</p>
 </div>
 </div>
 </div>
