@@ -13064,10 +13064,10 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>In this section various fine-tuning scenarios are run and analytics on how the model that came from the scenario works (accuracies, image grids for random samples, confusion matrices, etc.).</p>
-<p><em>24. Base Fine-Tuning Setup</em> All three fine-tuning scenarios have some common setup. For example, all of them run 50 epochs for training. Learning rate is consistently set at 0.001 and the same data is used for all the scenarios. Plus analytics is setup once for all the scenarios.</p>
-<p><em>25. Scenario 1: Fine-Tuning Classifier</em> In this scenario, just the last layer of the classifier (Linear layer) is changed to produce 10 logits (probabilities) for 10 classes (for 10 digits) in this exercise. Accuracy still exceeds 92%.</p>
-<p><em>26. Scenario 2: Fine-Tuning Classifier Plus a Few Layers</em> Here classifier and a few layers above it are fine-tuned. Here accuracy goes up to 97%+.</p>
-<p><em>27. Scenario 3: Fine-Tuning the Entire Model</em> All the original weights from the pretrained backbone are overwritten via training. We start with the original weights, though. The accuracy goes over 99%.</p>
+<p>Chapter <em>24. Base Fine-Tuning Setup</em> discusses the fine-tuning setup that is common to all three scenarios. For example, all of them run 50 epochs of training. Learning rate is consistently set at 0.001 and the same data is used for all the scenarios. Plus analytics is setup once for all the scenarios.</p>
+<p>Chapter <em>25. Scenario 1: Fine-Tuning Classifier</em> has just the last layer of the classifier (Linear layer) changed to produce 10 logits (probabilities) for 10 classes (for 10 digits) in this exercise. Accuracy still exceeds 92%.</p>
+<p>Chapter <em>26. Scenario 2: Fine-Tuning Classifier Plus a Few Layers</em> discusses changing classifier and opening a few layers above for fine-tuning purpose. Here accuracy goes up to 97%+.</p>
+<p>Chapter <em>27. Scenario 3: Fine-Tuning the Entire Model</em> discusses fine-tuning all the layers and their weights in the model. All the original weights from the pretrained backbone are overwritten during the training loop for fine-tuning. We start with the original weights, though. The accuracy goes over 99%.</p>
 </div>
 </div>
 </div>
@@ -13091,13 +13091,29 @@ classifier.3.bias: 1,000
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>For all three fine-tuning scenarios, we keep the following hyperparameters the same:</p>
+<ul>
+<li>Number of Epochs</li>
+<li>Learning Rate</li>
+</ul>
+<p>And we will have the same common process for the following:</p>
+<ul>
+<li>Data Preparation</li>
+<li>Analytics</li>
+</ul>
 <p><strong>Number of Epochs</strong></p>
-<p>First hyperparmater that needs to be tuned is the number epochs to run the training for. Ran the training for several different iterations: 10, 20, 30, and 50. Each jump produced higher accuracy. Initial jump in accuracy is larger and the later ones are smaller. After a certain amount of accuracy (say, 99% for full model fine-tuning), extra accuracy comes very slowly (if at all) and with a lot of training expense. With M4 Max 128GB, it takes about 400 minutes (almost 7 hours) to run 50 epochs. So, for these experiments, the number of epochs is set at 50.</p>
-<p>Another hyperparameter that needs to be fine-tuned is the learning rate. If the learning rate is high, the accuracy of the model change violently from one epoch to the next. With high learning rate, the accuracy might be in arount 70% in one epoch and around 90% in the next followed by around 70% for the epoch after that. This high jumping back and forth could be reduced by reducing the learning rate. However, if the learning rate is too low, then the changes to the weights after each epoch will be very low. The accuracy will increase painfully slowly. That might require large number of epochs to get to the highest accuracy.</p>
+<p>First hyperparmater that needs to be tuned is the number epochs to run the training for. Ran the training for several different iterations: 10, 20, 30, and 50. Each jump produced higher accuracy. Initial jump in accuracy is larger and the later ones are smaller. After a certain amount of accuracy (say, 99% for full model fine-tuning), extra accuracy comes very slowly (if at all) and with a lot of training expense. With M4 Max 128GB, it takes roughly the following amount of time to run 50 epochs for each scenario:</p>
+<ol>
+<li>Scenario 1: Fine-tuning Classifier : 230 minutes (3 hours 50 minutes)</li>
+<li>Scenario 2: Fine-tuning Classifier plus Few Layers: 365 minutes (6 hours 5 minutes)</li>
+<li>Scenario 3: Fine-tuning Entire Model: 415 minutes (6 hours 55 minutes)</li>
+</ol>
+<p>These numbers differ during different runs (depending on what else is going on on the computer). The number of weights to be fine-tuned increases with each subsequent scenario. The time taken increases from about 4 hours for scenario 1 to about 7 hours for scenario 3. Obviously changing weights is only one of the tasks that take up resources and time. For 50 epochs, it takes ~17 hours to complete all three fine-tuning scenarios on Apple MacbookPro M4 Max with 128GB RAM.</p>
 <p><strong>Learning Rate</strong></p>
-<p>Here, different learning rates have been used to find out the most optimal one. Tried: 0.001, 0.0005, and 0.0001 for learning rates. For scenario 2, the highest learning rate (0.001) produced lot of volatility. And the lowest learning rate (0.0001) took a long time to get to the best accuracy, which was still behind that of the highest learning rate. The middle learning rate (0.0005) seems to provide the best of both worlds: lower volatility and highest accuracy reached in 50 epochs.</p>
-<p>Using the lowest learning rates will produce very low accuracy scores for the initial epochs. At the beginning of the training, the weights are initialized to some random values. After the first epoch, there will be substantial loss because these weights were random. But with very small learning rate, the change to the weights will also be very small. And the resulting accuracy on validation set will also be small. However, this will slowly increase as each epoch adjusts the weights a little to reduce the loss.</p>
-<p>To compare different training outcomes, all the scenarios are run for 50 epochs with a learning rate of 0.0005.</p>
+<p>Another hyperparameter that needs to be fine-tuned is the learning rate. If the learning rate is high, the accuracy of the model change violently from one epoch to the next. With high learning rate, the accuracy might be in arount 70% in one epoch and around 90% in the next followed by around 70% for the epoch after that. This high jumping back and forth could be reduced by reducing the learning rate. However, if the learning rate is too low, then the changes to the weights after each epoch will be very low. The accuracy will increase painfully slowly. That might require large number of epochs to get to the highest accuracy.</p>
+<p>Here, different learning rates have been used to find out the most optimal one. Tried: 0.001, 0.0005, and 0.0001 for learning rates. For scenario 2, the highest learning rate (0.001) produced lot of volatility. And the lowest learning rate (0.0001) took a long time to get to the best accuracy, which was still behind that of the highest learning rate. The middle learning rate (0.0005) seems to provide the best of both worlds (for Scenario 2): lower volatility and highest accuracy reached in 50 epochs.</p>
+<p>Using the lowest learning rates will produce very low accuracy scores for the initial epochs. At the beginning of the training, the weights are from previous training of MobileNetV3 model. These are not random values, but don't have any direct relationship with the current project. After the first epoch, there will be substantial loss because these weights don't have much learning (generalized capabilities for edge detection, etc. from MobileNetV3 training on ImageNet dataset). With very small learning rate, the change to the weights will also be very small. And the resulting accuracy on validation set will also be small. However, this will slowly increase as each epoch adjusts the weights a little to reduce the loss.</p>
+<p>To compare different training outcomes, all the scenarios are run for 50 epochs with a learning rate of 0.001.</p>
 </div>
 </div>
 </div>
@@ -13126,7 +13142,8 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Data Preparation</strong></p>
-<p>All three fine-tuning scenarios use the same data. So, the the original weights for the backbone model are read once. And the data for fine-tuning is prepared once at the beginning.</p>
+<p>All three fine-tuning scenarios use the same data. So, the the original weights for the backbone model are read once. And the data for fine-tuning is prepared once at the beginning. This includes preparing traing, validation, and testing datasets and dataloaders. During the training/validation/testing loops, these dataloaders are read to obtain batches of samples. But they are not changed in anyway. So, these dataloaders are not made repeatedly.</p>
+<p>As you can see from below, of the original training dataset, 192k images (of hand-written digits) are used for training the model. After each epoch 48k images (20% of the total) are used for validation. Then, once the training is done, 40k images are used for calculating the accuracy of the model on an entirely different set of images. This accuracy percentage tend to be very close to the validation on the best model that comes out of one of the later epochs of training.</p>
 </div>
 </div>
 </div>
@@ -13250,7 +13267,7 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Analytics</strong></p>
-<p>The analytics are handled by one FinetuningAnalytics class. This is is initialized once for all the scenarios.</p>
+<p>The analytics are handled by one FinetuningAnalytics class. This is is initialized once for all the scenarios. This provides the functionality for charts, image grids, confusion matrices, etc. This analytics object can access all three models made from the fine-tuning scenarios and produces a chart that compares the accuracies across all three models.</p>
 </div>
 </div>
 </div>
@@ -13393,6 +13410,8 @@ classifier.3.bias: 1,000
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Trainer</strong></p>
+<p>Fine-tuning just one final Linear layer produces an accuracy over 92%. This is because, the weights from earlier layers have some general image recognition capabilities (edges, shapes, etc.) that are carried over to the new task.</p>
+<p>The validation accuracy continued to increase with more epochs of training, though very slowly after the first few epochs. The training loss continued to go down; this reduction in loss contributed to higher accuracy at the beginning than at the end.</p>
 </div>
 </div>
 </div>
@@ -13505,9 +13524,8 @@ Testing Complete for: 'scenario 1: fine-tune classifier'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="25.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">25.1 Analytics: Scenario 1: Fine-Tuning Classifier<a class="anchor-link" href="#25.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">¶</a></h3><p>In this scenario, since least amount of changes are made to the existing weights, it also results in the lowest accuracy: 91.8% on testing dataset. It is not that bad because this is not a very complex image classification problem. Plus, it is relying on the pretrained weights from a large image dataset, which let the model learn shapes, textures, etc. that are part of the features of an image.</p>
+<h3 id="25.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">25.1 Analytics: Scenario 1: Fine-Tuning Classifier<a class="anchor-link" href="#25.1-Analytics:-Scenario-1:-Fine-Tuning-Classifier">¶</a></h3><p>As mentioned above, the accuracy is not that bad because this is not a very complex image classification problem. Plus, it is relying on the pretrained weights from a large image dataset, which let the model learn shapes, textures, etc. that are part of the features of an image.</p>
 <p>In predictions, it got all the nicely written (as written by more people, hence more samples) digits right. It got the sloppily written or ambiguous (room for interpretation) digits wrong.</p>
-<p>The validation accuracy continued to increase with more epochs of training, though very slowly after the first few epochs. The training loss continued to go down; this reduction in loss contributed to higher accuracy at the beginning than at the end.</p>
 </div>
 </div>
 </div>
@@ -13568,6 +13586,20 @@ Testing Complete for: 'scenario 1: fine-tune classifier'.
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Confusion Matrix</strong></p>
 <p>This shows: the correct prediction percentage by digit, confusion matrix which has correct predictions along the horizontal, and a misclassification heatmap that shows just the wrong predictions.</p>
+<p>Big 3 areas of predictions that the model got wrong:</p>
+<ol>
+<li>3 predicted as 5</li>
+<li>5 predicted as 3</li>
+<li>2 predicted as 3</li>
+</ol>
+<p>Without very high accuracy, the model seems to have problems with 3, 5, and 2. These digits, when sloppily written, can look similar.</p>
+<p>Best 3 predictions are:</p>
+<ol>
+<li>Digit 1</li>
+<li>Digit 0</li>
+<li>Digit 7</li>
+</ol>
+<p>Digits 1 and 7 can get confusing (sloppily written), but lot of people seem to be taking precaution.</p>
 </div>
 </div>
 </div>
@@ -13848,6 +13880,7 @@ Testing Complete for: 'scenario 1: fine-tune classifier'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Trainer</strong></p>
+<p>On 50 epochs of training, this scenario reached over 98% of accuracy on testing dataset. After a few epochs, this model lost a bit of accuracy before regaining. As before, big accuracy jumps came in the earlier epochs and then slowed down or drifted downward. It is difficult to have big gains once the accuracy reached ~96%. Also like before, big drops in training loss came earlier, but slowed down later on.</p>
 </div>
 </div>
 </div>
@@ -13960,8 +13993,7 @@ Testing Complete for: 'scenario 2: fine-tune classifier plus'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="26.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">26.1 Analytics: Scenario 2: Fine-Tuning Classifier Plus<a class="anchor-link" href="#26.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">¶</a></h3><p>On 30 epochs of training, this scenario reached 97.4% of accuracy on testing dataset. Of the two wrong predictions with the previous model (just classifier fine-tuning), this model got one right. It could identify a sloppily written 6, but the 5 was a bit more sloppy.</p>
-<p>After a few epochs, this model lost a bit of accuracy before regaining. As before, big accuracy jumps came in the earlier epochs and then slowed down or drifted downward. It is difficult to have big gains once the accuracy reached ~96%. Also like before, big drops in training loss came earlier, but slowed down later on.</p>
+<h3 id="26.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">26.1 Analytics: Scenario 2: Fine-Tuning Classifier Plus<a class="anchor-link" href="#26.1-Analytics:-Scenario-2:-Fine-Tuning-Classifier-Plus">¶</a></h3><p>Because of the higher accuracy, this model predicted more images correctly than Scenario 1 model in a randomly choosen set of digits. And the digits it identified wrong are even more sloppily written.</p>
 </div>
 </div>
 </div>
@@ -14021,6 +14053,18 @@ Testing Complete for: 'scenario 2: fine-tune classifier plus'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Confusion Matrix</strong></p>
+<p>Worst misclassified digits change a little bit, but far fewer have been misclassified. Top 3 misclassified digits are:</p>
+<ol>
+<li>5 predicted as 3</li>
+<li>3 predicted as 2</li>
+<li>9 predicted as 7</li>
+</ol>
+<p>Top 3 best classified digits are:</p>
+<ol>
+<li>Digit 6</li>
+<li>Digit 0</li>
+<li>Digit 1</li>
+</ol>
 </div>
 </div>
 </div>
@@ -14138,6 +14182,7 @@ Testing Complete for: 'scenario 2: fine-tune classifier plus'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Loss-Accuracy Plot</strong></p>
+<p>Training loss gradually decreased, more at first, settled down in the later epochs. Validation accuracy follows a similar path, but dips are there here and there. Final model saved will be the one with highest validation accuracy (most likely towards the end of the training, but perhaps not the from final epoch).</p>
 </div>
 </div>
 </div>
@@ -14299,6 +14344,7 @@ Testing Complete for: 'scenario 2: fine-tune classifier plus'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Trainer</strong></p>
+<p>In this scenario, weights in all the layers were allowed to be updated. Accuracy gains are big ending with a final number over 99%. Here by epoch 10, the model has reached very high validation accuracy and very low training loss. From there on (until epoch 50), the changes were small but continued to increase the accuracy.</p>
 </div>
 </div>
 </div>
@@ -14411,8 +14457,7 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="27.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">27.1 Analytics: Scenario 3: Fine-Tuning the Entire Model<a class="anchor-link" href="#27.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">¶</a></h3><p>In this scenario, weights in all the layers were allowed to be updated. Accuracy gains are big ending with a final number of 99.2%. Here, the model could predict both the sloppily written digits (6 and 5) correctly.</p>
-<p>Here by epoch 10, the model has reached very high validation accuracy and very low training loss. From there on (until epoch 30), the changes were small but continued to increase the accuracy. At this point, the wrong predictions are mostly very sloppily written digits or some that could be easily confused or some digits like 0 with a slash through it (not many people write like this, hence not many samples like this to learn from).</p>
+<h3 id="27.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">27.1 Analytics: Scenario 3: Fine-Tuning the Entire Model<a class="anchor-link" href="#27.1-Analytics:-Scenario-3:-Fine-Tuning-the-Entire-Model">¶</a></h3><p>Here, the model could predict both the sloppily written digits (6 and 5) correctly. At this point, the wrong predictions are mostly very sloppily written digits or some that could be easily confused or some digits like 0 with a slash through it (not many people write like this, hence not many samples like this to learn from).</p>
 </div>
 </div>
 </div>
@@ -14471,14 +14516,15 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Confusion Matrix</strong></p>
 <p>Confusion Matrix provides the number of correect predictions across the horizontal cells. Since the model accuracy is over 99% for this scenario, a very large number of predictions are accurate. Remaining numbers (those that are not in the horizontal cells) provide great insights into where the model is getting confused and providing the wrong predictions.</p>
 <p>For this scenario, we can look at the top wrong predictions to understand what might be improved in the dataset or additional precautions can be added after the final prediction.</p>
-<ul>
-<li>4 predicted as 9 - 13 times: sloppily written 4 looks like a 9.</li>
-<li>1 predicted as 7 - 12 times: same problem</li>
-<li>1 predicted as 2 - 10 times: stylized 1 (in writing) looks like a 2</li>
-<li>8 predicted as 9 - 9 times: sloppily written 8s look like 9 or 3</li>
-</ul>
+<ol>
+<li>3 predicted as 2</li>
+<li>3 predicted as 5</li>
+<li>2 predicted as 3</li>
+</ol>
+<p>Top categories of misclassification can change between different runs (as these numbers are very small). All the digits have over 99% accurate prediction.</p>
 </div>
 </div>
 </div>
@@ -14653,8 +14699,8 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>In this project we have taken a pretrained image classifier model named MobileNetV3 with large weights as the backbone. Then that model has been re-purpsed from pure image classifier to a hand-written digit classier. For this fine-tuning, MNIST digits dataset has been used. After preparing datasets with appropriate transformations, dataloaders have been prepared for training. Fine-tuned the model in three different scenarios for 10-epochs each. Resulting new model has been tested against test dataset that the model has not seen before for final accuracy score.</p>
-<p><em>28. Wrong Predictions from all Models</em> Image grids show various digits that are misclassified all three models that were produced in the above scenarios. This helps in better understanding the bad samples in the datasets.</p>
-<p><em>29. Compare Approaches</em> A graph showing how accuracies changed from epoch to epoch for the models produced in all three scenarios.</p>
+<p>Chapter <em>28. Wrong Predictions from all Models</em> shows image grids for various digits that are misclassified by all three models that were produced in the above scenarios. This helps in better understanding the bad samples in the datasets.</p>
+<p>Chapter <em>29. Compare Approaches</em> shwos a graph on how accuracies changed from epoch to epoch for the models produced in all three scenarios.</p>
 </div>
 </div>
 </div>
@@ -14853,7 +14899,7 @@ Testing Complete for: 'scenario 3: fine-tune full model'.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Following is a plot for accuracies in models generated by the three fine-tuning experiments. Fine-tuning the full model resulted in accuracy upwards 98%. The first scenario of fine-tuning just one layer (this is the final classifier layer) yielded around 86% accuracy, which is still great because all the weights in all the previous layers (except the last one) are from the previous training from ImageNet. These weights were not touched in the current training/fine-tuning. And the scenario 2 of fine-tuning 3 more blocks of feature layers in addition to the last classifier layer resulted in accuracy in between: at around 94%.</p>
+<p>Following is a plot for accuracies in models generated by the three fine-tuning experiments. Fine-tuning the full model resulted in accuracy upwards 99%. The first scenario of fine-tuning just one layer (this is the final classifier layer) yielded around 92% accuracy, which is still great because all the weights in all the previous layers (except the last one) are from the previous training from ImageNet. These weights were not touched in the current training/fine-tuning. And the scenario 2 of fine-tuning 3 more blocks of feature layers in addition to the last classifier layer resulted in accuracy in between: at around 98%.</p>
 <p>In this case, fine-tuning more weights resulted in better accuracy. And 100% accuracy was not achieved because some of hand-written digits are hard to recognize even for humans. This can be seen from the mis-classified digits.</p>
 </div>
 </div>
