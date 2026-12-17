@@ -43,7 +43,7 @@ class FinetuningWeights:
 
     def __init__(self, model_name: str = "mobilenet_v3_large") -> None:
         self.model_name = model_name
-        self.weights = tv_models.get_model_weights("mobilenet_v3_large").DEFAULT
+        self.weights = tv_models.get_model_weights(model_name).DEFAULT
         self.transforms = self.weights.transforms()
 
         self.metrics: dict = {}
@@ -223,7 +223,7 @@ class FinetuningDataModule:
         - Resize: Image resized to the size used in original model training
         - ToImage: Convert PIL image to Tensor
         - Lambda: transposes the image - a correction on the origninal
-            MNIST images.
+            EMNIST images.
         - ToDtype: ToImage gives values in the range of 0-255 for pixels.
             Here, they are scaled to a number between 0.0 and 1.0 (a float32).
         - Normalize: Normalizes the tensor images with dataset mean and
@@ -244,13 +244,16 @@ class FinetuningDataModule:
 
     def augmentation_transforms_list(self) -> list[Any]:
         """
-        Some random transformations are applied to the training set of images.
-        This helps model learn more because it sees subtle changes in the same
-        original image.
+        Several transformations are available to make the images slightly
+        different from the original. Not all transformations are helpful on
+        a given set for training purposes.
 
-        For MNIST dataset, augmentations are not used (explanation provided
-            elsewhere).
-        Just listed here for completeness.
+        In this case only two transformations seem to be helpful for increasing
+        the accuracy of the model. They are RandomAffine and RandomPerspective.
+
+        Other transformations are commented out but included here in order to
+        show what other transformations were tested and turned out to be not
+        useful.
         """
         return [
             # T.RandomRotation(degrees=5),
@@ -267,9 +270,6 @@ class FinetuningDataModule:
 
         Typically, the entire list is made like this (augmentation+basic):
         `T.Compose(self.augmentation_transforms_list+self.basic_transforms_list)`
-
-        However, in case of MNIST dataset, no augmentations are used.
-        (explanation provided elsewhere)
         """
         return T.Compose(
             self.augmentation_transforms_list() + self.basic_transforms_list()
@@ -318,14 +318,8 @@ class TransformedDataset(Dataset):
     However, in this case, the same dataset is split into train and validation
     datasets by using random_split. This method yeilds two separate Subsets that
     share the same dataset in the back. Since transformations are different
-    between, a separate class should apply individual transformations to each
-    dataset. Hence the need for this TransformedDataset.
-
-    Additional Note: In this specific case (MNIST) though no augmentation
-    transformations are applied on train dataset. So, this class doesn't
-    doesn't add anything (for this specific case). It is shown for completeness
-    (and for the cases where transformations are different between training and
-    validation datasets)
+    for each of these datasets, a separate class should apply individual
+    transformations to each dataset. Hence the need for this TransformedDataset.
 
     Args:
         dataset: train or validation dataset
@@ -369,7 +363,7 @@ class FinetuningModule:
         num_layers_to_tune: supports different fine-tuning scenarios:
             - 0: classifier: only the classifier is changed and re-trained.
                 Remaining weights are not changed.
-            - 1-16: classifier+: In addition to new classifier, a specified
+            - 1-17: classifier+: In addition to new classifier, a specified
                 number of layers are retrained.
             - -1: entire model: All layers in the model are re-trained.
                 Training starts with the weights that are there in the original
@@ -437,18 +431,18 @@ class FinetuningModule:
     def fine_tune_architecture(self) -> None:
         """
         Fine-tune the model architecture:
-            - turn-off all features parameters
+            - turn-off all parameters
             - add new classifier
             - turn on some or none of features layers parameters
             - create loss and optim for the params to be trained
         """
-        self.turn_off_gradients_all_features_layers()
+        self.turn_off_gradients_all_layers()
         self.add_new_final_classifier_layer()
         self.turn_on_gradients_for_selected_layers()
         self.create_loss_optim()
 
-    def turn_off_gradients_all_features_layers(self) -> None:
-        for param in self.model.features.parameters():
+    def turn_off_gradients_all_layers(self) -> None:
+        for param in self.model.parameters():
             param.requires_grad = False
 
     def add_new_final_classifier_layer(self) -> None:
@@ -468,6 +462,8 @@ class FinetuningModule:
         )
         # Replace final classifier layer
         self.model.classifier[-1] = new_classifier_output_layer
+        for param in self.model.classifier[-1].parameters():
+            param.requires_grad = True
 
     def turn_on_gradients_for_selected_layers(self):
         """
@@ -479,7 +475,7 @@ class FinetuningModule:
                 param.requires_grad = True
         else:
             for i in range(self.num_layers_to_tune):
-                for param in self.model.features[-i].parameters():
+                for param in self.model.features[-(i + 1)].parameters():
                     param.requires_grad = True
 
     def create_loss_optim(self):
@@ -513,11 +509,13 @@ class FinetuningModule:
             f"{sum(p.numel() for p in self.model.classifier.parameters()):,}"
         )
 
-        num_parameters_to_tune = (
-            f"{sum(p.numel() for p in self.model.parameters() if p.requires_grad):,}"
-        )
+        num_parameters_to_tune = f"{sum(p.numel() for p in self.model.parameters() if p.requires_grad):,}"
         num_parameters_unchanged = f"{
-            sum(p.numel() for p in self.model.parameters() if not p.requires_grad):,}"
+            sum(
+                p.numel()
+                for p in self.model.parameters()
+                if not p.requires_grad
+            ):,}"
 
         self.metrics["model name"] = self.model_name
         self.metrics["num feature extractor blocks"] = len(self.model.features)
@@ -675,7 +673,7 @@ class FinetuningTrainer:
         self.model.to(self.device)
 
         # Epochs
-        loss_final = 0.0
+        # loss_final = 0.0
         # accuracy_final = 0.0
 
         # Best model
@@ -699,7 +697,9 @@ class FinetuningTrainer:
             loss_epoch_avg = 0.0
             for idx_train, (inputs, labels) in enumerate(iter_train):
                 inputs, labels = inputs.to(self.device), labels.to(self.device)
-                loss_step = self.module.training_step(inputs=inputs, labels=labels)
+                loss_step = self.module.training_step(
+                    inputs=inputs, labels=labels
+                )
                 batch_loss = loss_step.item()
                 loss_epoch += batch_loss
                 loss_epoch_avg = loss_epoch / (idx_train + 1)
@@ -712,8 +712,10 @@ class FinetuningTrainer:
                         }
                     )
 
-            self.log(metric=f"epoch{epoch}: training loss", value=loss_epoch_avg)
-            loss_final += loss_epoch
+            self.log(
+                metric=f"epoch{epoch}: training loss", value=loss_epoch_avg
+            )
+            # loss_final += loss_epoch
 
             # Validation
             correct_epoch = 0
@@ -754,7 +756,7 @@ class FinetuningTrainer:
             print(
                 f"Epoch {epoch + 1} | loss = {loss_epoch_avg:.4f} | accuracy = {accuracy_epoch * 100:.2f}%"
             )
-            if epoch + 1 % 10 == 0:
+            if (epoch + 1) % 10 == 0:
                 print("\n")
 
             # If this epoch achieved the highest accuracy so far, save the model
@@ -800,8 +802,8 @@ class FinetuningTrainer:
         # total=num_test_batches
         for inputs, labels in iter_test:
             inputs, labels = inputs.to(self.device), labels.to(self.device)
-            testing_correct_step, testing_labels_step = self.module.testing_step(
-                inputs=inputs, labels=labels
+            testing_correct_step, testing_labels_step = (
+                self.module.testing_step(inputs=inputs, labels=labels)
             )
             testing_correct_step = testing_correct_step.item()
             testing_correct_total += testing_correct_step
@@ -824,7 +826,9 @@ class FinetuningTrainer:
                 )
 
         # Metrics at the end of testing
-        accuracy_testing = testing_correct_total / len(self.test_dataloader.dataset)
+        accuracy_testing = testing_correct_total / len(
+            self.test_dataloader.dataset
+        )
         self.log(metric="Final: testing accuracy", value=accuracy_testing)
 
         self.log(metric="testing prediction labels", value=testing_pred_labels)
@@ -930,9 +934,9 @@ class FinetuningAnalytics:
 
     def test_wrong_predictions_across_experiments(self, idx_start: int = 1000):
         """
-        Random samples are sent to prediction until 10 wrong predictions are
-        accumulated. These results (label, image, prediction) are shown in an
-        image grid.
+        Random samples starting from the given index are sent to prediction
+        until 10 wrong predictions are accumulated. These results (label, image,
+        prediction) are shown in an image grid.
 
         This wrong prediction grid shows what kind of images that the model is
         having trouble with.
@@ -1011,7 +1015,9 @@ class FinetuningAnalytics:
 
             common_wrong_idxs_set = set(wrong_idxs_list[0])
             for i in range(1, len(wrong_idxs_list)):
-                common_wrong_idxs_set = common_wrong_idxs_set & set(wrong_idxs_list[i])
+                common_wrong_idxs_set = common_wrong_idxs_set & set(
+                    wrong_idxs_list[i]
+                )
 
             common_wrong_idxs = sorted(common_wrong_idxs_set)
             for idx in common_wrong_idxs:
@@ -1038,7 +1044,25 @@ class FinetuningAnalytics:
     # Image Grid Support Methods
     # --------------------------
 
-    def predict(self, experiment: str, imgs: Any):
+    def unnormalize(self, img: torch.Tensor) -> torch.Tensor:
+        """
+        Reverses T.Normalize so the image can be displayed.
+
+        Args:
+            img: normalized image tensor (C, H, W)
+
+        Returns:
+            Image tensor (H, W, C) with values in [0, 1], ready for
+            use by Matplotlib
+        """
+        weights = next(iter(self.experiments.values())).data.weights
+        mean = torch.tensor(weights.mean).view(3, 1, 1)
+        std = torch.tensor(weights.std).view(3, 1, 1)
+
+        img = img.detach().cpu() * std + mean
+        return img.permute(1, 2, 0).clamp(0, 1)
+
+    def predict(self, experiment: str, imgs: Any) -> Any:
         """Predictions for given images."""
         model = self.experiments[experiment].model
         device = self.experiments[experiment].device
@@ -1053,18 +1077,18 @@ class FinetuningAnalytics:
 
         return preds
 
-    def show_img_grid(self, sample_preds: list[dict[str, Any]]):
+    def show_img_grid(self, sample_preds: list[dict[str, Any]]) -> None:
         """Display image grid with label, img, prediction."""
         fig, axes = plt.subplots(nrows=2, ncols=5, figsize=(8, 4))
         for idx, ax in enumerate(axes.flatten()):
             label, img, pred = (
-                sample_preds[idx - 1]["label"],
-                sample_preds[idx - 1]["img"],
-                sample_preds[idx - 1]["pred"],
+                sample_preds[idx]["label"],
+                sample_preds[idx]["img"],
+                sample_preds[idx]["pred"],
             )
 
             ax.axis("off")
-            img = img.detach().cpu().permute(1, 2, 0).clamp(0, 1)
+            img = self.unnormalize(img)
             ax.imshow(img, cmap="gray")
 
             if label == pred:
@@ -1126,7 +1150,9 @@ class FinetuningAnalytics:
         """
         metrics = self.experiments[experiment].metrics
         display(
-            Markdown(f"*Training Loss and Validation Accuracy from **{experiment}**:*")
+            Markdown(
+                f"*Training Loss and Validation Accuracy from **{experiment}**:*"
+            )
         )
 
         loss, accuracy, epochs = self.get_loss_accuracy(metrics)
@@ -1265,7 +1291,9 @@ class FinetuningAnalytics:
         """
         df = pd.DataFrame(metrics.items(), columns=["metric", "value"])
 
-        loss = df[df["metric"].str.contains("training loss")]["value"].to_numpy()
+        loss = df[df["metric"].str.contains("training loss")][
+            "value"
+        ].to_numpy()
         accuracy = df[df["metric"].str.contains("validation accuracy")][
             "value"
         ].to_numpy()
