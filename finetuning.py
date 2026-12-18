@@ -1,31 +1,26 @@
 from __future__ import annotations
 
+import os
+import random
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
 import torch
 import torch.nn as nn
 import torch.optim as optim
-
-from torch.utils.data import Dataset, DataLoader, random_split
-
-import torchvision.transforms.v2 as T
 import torchvision.datasets as datasets
 import torchvision.models as tv_models
-
-import pandas as pd
-import numpy as np
-from PIL import Image
-
-from tqdm.auto import tqdm
-from IPython.display import display, Markdown
-
-import matplotlib.pyplot as plt
-from sklearn.metrics import confusion_matrix
-import seaborn as sns
-
-import math
-import random
-from pathlib import Path
+import torchvision.transforms.v2 as T
+from IPython.display import Markdown, display
 from pathvalidate import sanitize_filename
-from typing import Any, Sequence
+from sklearn.metrics import confusion_matrix
+from torch.utils.data import DataLoader, Dataset, random_split
+from tqdm.auto import tqdm
 
 
 class FinetuningWeights:
@@ -38,7 +33,7 @@ class FinetuningWeights:
     much broader set of models.
 
     Args:
-        model_name: DEFAULT eights are obtained for this model name.
+        model_name: DEFAULT weights are obtained for this model name.
     """
 
     def __init__(self, model_name: str = "mobilenet_v3_large") -> None:
@@ -164,7 +159,9 @@ class FinetuningDataModule:
 
         # Split main dataset into train and validation datasets
         train_dataset_untransformed, val_dataset_untransformed = random_split(
-            dataset=train_val_dataset, lengths=self.train_val_split
+            dataset=train_val_dataset,
+            lengths=self.train_val_split,
+            generator=torch.Generator().manual_seed(42),
         )
 
         # Apply transformations separately to train and val
@@ -215,27 +212,27 @@ class FinetuningDataModule:
 
     def basic_transforms_list(self) -> list[Any]:
         """
-        List of transformations to be applied all the incoming images
-        (these are necessary transformations, does not include augmentations):
+        List of transformations to be applied to all the incoming images
+        (these are necessary transformations, do not include augmentations):
 
         - Grayscale: 1 channel gray digits will become 3-channel (RGB)
             gray digits.
         - Resize: Image resized to the size used in original model training
         - ToImage: Convert PIL image to Tensor
-        - Lambda: transposes the image - a correction on the origninal
+        - Lambda: transposes the image - a correction on the original
             EMNIST images.
         - ToDtype: ToImage gives values in the range of 0-255 for pixels.
             Here, they are scaled to a number between 0.0 and 1.0 (a float32).
         - Normalize: Normalizes the tensor images with dataset mean and
             standard deviation.
 
-        Returs:
+        Returns:
             List of transformations
         """
         # Get mean, std, and image size from the weights
         return [
             T.Grayscale(num_output_channels=3),
-            T.Resize(size=self.weights.image_size),
+            T.Resize(size=[self.weights.image_size, self.weights.image_size]),
             T.ToImage(),
             T.Lambda(lambda img: img.transpose(-2, -1)),
             T.ToDtype(dtype=torch.float32, scale=True),
@@ -269,7 +266,7 @@ class FinetuningDataModule:
         Provides composed transforms to be used on training dataset.
 
         Typically, the entire list is made like this (augmentation+basic):
-        `T.Compose(self.augmentation_transforms_list+self.basic_transforms_list)`
+        `T.Compose(self.augmentation_transforms_list()+self.basic_transforms_list())`
         """
         return T.Compose(
             self.augmentation_transforms_list() + self.basic_transforms_list()
@@ -316,7 +313,7 @@ class TransformedDataset(Dataset):
 
     Typically, transformations are applied when the original dataset is made.
     However, in this case, the same dataset is split into train and validation
-    datasets by using random_split. This method yeilds two separate Subsets that
+    datasets by using random_split. This method yields two separate Subsets that
     share the same dataset in the back. Since transformations are different
     for each of these datasets, a separate class should apply individual
     transformations to each dataset. Hence the need for this TransformedDataset.
@@ -356,7 +353,7 @@ class FinetuningModule:
 
     Args:
         weights: contains the name of the base model.
-        new_out_featues: how many classes are there in the new fine-tune data.
+        new_out_features: how many classes are there in the new fine-tune data.
             The original MobileNetV3 has 1000 classes; if this is being
             fine-tuned for digits data, the number of out features will be 10.
             This is used in the last Linear layer of the model classifier.
@@ -412,17 +409,13 @@ class FinetuningModule:
             f"{sum(p.numel() for p in self.model.classifier.parameters()):,}"
         )
 
-        self.forward()
+        self.fine_tune_architecture()
 
     def download_model(self):
         """Download the specified base model."""
         return tv_models.get_model(
             name=self.model_name, weights="DEFAULT", progress=True
         )
-
-    def forward(self):
-        """Fine-tune the architecture according the input scenario."""
-        self.fine_tune_architecture()
 
     # ------------------------------------
     # Architecture Changes for fine-tuning
@@ -455,6 +448,7 @@ class FinetuningModule:
         in_features = final_layer.in_features
 
         # Create new final classifier layer
+        torch.manual_seed(42)
         new_classifier_output_layer = nn.Linear(
             in_features=in_features,
             out_features=self.new_out_features,
@@ -478,13 +472,10 @@ class FinetuningModule:
                 for param in self.model.features[-(i + 1)].parameters():
                     param.requires_grad = True
 
-    def create_loss_optim(self):
+    def create_loss_optim(self) -> None:
         """
         Loss function is CrossEntropyLoss for this classification task.
         Optimizer is SGD for the parameters that require gradient adjustments (fine-tuning)
-
-        Returns:
-            Loss function and optimizer.
         """
         self.loss_fn = nn.CrossEntropyLoss()
         self.optimizer = optim.SGD(
@@ -498,7 +489,6 @@ class FinetuningModule:
 
     def log(self) -> None:
         """Logs various metrics for this class."""
-        """Logs various metrics."""
         finetune_model_total_parameters = (
             f"{sum(p.numel() for _, p in self.model.named_parameters()):,}"
         )
@@ -510,12 +500,10 @@ class FinetuningModule:
         )
 
         num_parameters_to_tune = f"{sum(p.numel() for p in self.model.parameters() if p.requires_grad):,}"
-        num_parameters_unchanged = f"{
-            sum(
-                p.numel()
-                for p in self.model.parameters()
-                if not p.requires_grad
-            ):,}"
+        num_parameters_unchanged = sum(
+            p.numel() for p in self.model.parameters() if not p.requires_grad
+        )
+        num_parameters_unchanged = f"{num_parameters_unchanged:,}"
 
         self.metrics["model name"] = self.model_name
         self.metrics["num feature extractor blocks"] = len(self.model.features)
@@ -563,7 +551,7 @@ class FinetuningModule:
         One batch of samples are used to predict, calculate loss, backpropagate, and adjust
         parameters.
 
-        Retuns:
+        Returns:
             Loss: for this batch.
         """
         self.model.train()
@@ -583,7 +571,7 @@ class FinetuningModule:
         number of predictions is calculated.
 
         Returns:
-            Number of correct predictions
+            A tuple of tensor of correct predictions and predicted labels
         """
         return self.evaluation_step(inputs=inputs, labels=labels)
 
@@ -593,7 +581,7 @@ class FinetuningModule:
         number of predictions is calculated.
 
         Returns:
-            Number of correct predictions
+            A tuple of tensor of correct predictions and predicted labels
         """
         return self.evaluation_step(inputs=inputs, labels=labels)
 
@@ -603,7 +591,7 @@ class FinetuningModule:
         batch of samples. Correct number of predictions is calculated.
 
         Returns:
-            Number of correct predictions
+            A tuple of tensor of correct predictions and predicted labels
         """
         self.model.eval()
 
@@ -623,9 +611,12 @@ class FinetuningTrainer:
     to finish the training. Captures metrics.
 
     Args:
+        experiment: The fine-tuning scenario
+        analytics: The analytics object
         module: A FinetuningModule that provides model and fine-tuning steps
         data: A FinetuningDataModule that provides data loaders
-        epochs: Number of loops for the fine-tuning training and validation.
+        epochs: Number of loops for the fine-tuning training and validation
+        model_dir: Directory to save the models
     """
 
     def __init__(
@@ -641,6 +632,8 @@ class FinetuningTrainer:
         self.module = module
         self.model = module.model
         self.model_file = f"{sanitize_filename(experiment)}.pt"
+
+        os.makedirs(model_dir, exist_ok=True)
         self.model_dir = model_dir
 
         self.data = data
@@ -666,15 +659,13 @@ class FinetuningTrainer:
             fine-tuned model. This is also available via the instance of this
                 class.
         """
-        display(Markdown("*`FinetuningTrainier` fit():*"))
+        display(Markdown("*`FinetuningTrainer` fit():*"))
         print(f"Training and Validation Started for: '{self.experiment}'.")
         print(f"On Device: {self.device}\n")
 
         self.model.to(self.device)
 
         # Epochs
-        # loss_final = 0.0
-        # accuracy_final = 0.0
 
         # Best model
         highest_accuracy = 0.0
@@ -715,7 +706,6 @@ class FinetuningTrainer:
             self.log(
                 metric=f"epoch{epoch}: training loss", value=loss_epoch_avg
             )
-            # loss_final += loss_epoch
 
             # Validation
             correct_epoch = 0
@@ -747,7 +737,6 @@ class FinetuningTrainer:
 
             # Log and print the validation accuracy for the epoch
             accuracy_epoch = correct_epoch / len(self.val_dataloader.dataset)
-            # accuracy_final += accuracy_epoch
             self.log(
                 metric=f"epoch {epoch}: validation accuracy",
                 value=accuracy_epoch,
@@ -756,8 +745,6 @@ class FinetuningTrainer:
             print(
                 f"Epoch {epoch + 1} | loss = {loss_epoch_avg:.4f} | accuracy = {accuracy_epoch * 100:.2f}%"
             )
-            if (epoch + 1) % 10 == 0:
-                print("\n")
 
             # If this epoch achieved the highest accuracy so far, save the model
             if accuracy_epoch >= highest_accuracy:
@@ -799,7 +786,6 @@ class FinetuningTrainer:
             )
             iter_test = pbar_test
 
-        # total=num_test_batches
         for inputs, labels in iter_test:
             inputs, labels = inputs.to(self.device), labels.to(self.device)
             testing_correct_step, testing_labels_step = (
@@ -840,7 +826,6 @@ class FinetuningTrainer:
         print(f"Final Testing Accuracy = {accuracy_testing * 100:.2f}%")
         print(f"Testing Complete for: '{self.experiment}'.\n")
 
-        # self.print_metrics()
         return self.model
 
     def choose_device(self, seed: int = 42) -> torch.device:
@@ -881,7 +866,7 @@ class FinetuningAnalytics:
     """
 
     def __init__(self) -> None:
-        # Experiments are trainers and they add themselves to the following list
+        # Experiments are trainers and they add themselves to the following dictionary
         self.experiments: dict[str, FinetuningTrainer] = {}
 
     # -----------
@@ -934,8 +919,8 @@ class FinetuningAnalytics:
 
     def test_wrong_predictions_across_experiments(self, idx_start: int = 1000):
         """
-        Random samples starting from the given index are sent to prediction
-        until 10 wrong predictions are accumulated. These results (label, image,
+        Samples starting from the given index are sent to prediction until 10
+        wrong predictions are accumulated. These results (label, image,
         prediction) are shown in an image grid.
 
         This wrong prediction grid shows what kind of images that the model is
@@ -943,12 +928,9 @@ class FinetuningAnalytics:
         """
         display(
             Markdown(
-                f"*Random Wrong Predictions from **{list(self.experiments.keys())}**:*"
+                f"*Wrong Predictions from **{list(self.experiments.keys())}**:*"
             )
         )
-
-        random.seed(42)
-
         wrong_preds = self.get_wrong_preds_across_experiments(idx_start)
         self.show_img_grid(wrong_preds)
 
@@ -961,10 +943,10 @@ class FinetuningAnalytics:
         batch_size: int = 256,
     ) -> None:
         """
-        Go through samples from the start index for a batch and provide details of
-        wrong predictions.
+        Go through samples from the start index for a batch and provide details
+        of wrong predictions.
         """
-        idxs = [i for i in range(idx_start, idx_start + batch_size)]
+        idxs = list(range(idx_start, min(idx_start + batch_size, len(ds))))
         samples = [ds[idx] for idx in idxs]
         labels = [label for _, label in samples]
         imgs = [img for img, _ in samples]
@@ -982,8 +964,7 @@ class FinetuningAnalytics:
                 wrong_preds.append(sample_pred)
 
     def get_wrong_preds_across_experiments(
-        self,
-        idx_start: int,
+        self, idx_start: int, batch_size: int = 256
     ) -> list[dict[str, Any]]:
         """
         Gives a list of 10 wrong predictions by all the models in the experiment;
@@ -991,6 +972,7 @@ class FinetuningAnalytics:
 
         Args:
             idx_start: The start index in test dataset to search for wrong preds
+            batch_size: The batch size
 
         Returns:
             List of wrong predictions
@@ -999,12 +981,16 @@ class FinetuningAnalytics:
         ds = self.experiments[first_exp].test_dataloader.dataset
         common_wrong_preds: list[dict[str, Any]] = []
 
-        while len(common_wrong_preds) < 10:
+        while len(common_wrong_preds) < 10 and idx_start < len(ds):
             wrong_preds_list = []
             for experiment in self.experiments.keys():
                 experiment_wrong_preds: list[dict[str, Any]] = []
                 self.get_wrong_preds_from_idx(
-                    experiment, ds, experiment_wrong_preds, idx_start
+                    experiment,
+                    ds,
+                    experiment_wrong_preds,
+                    idx_start,
+                    batch_size,
                 )
                 wrong_preds_list.append(experiment_wrong_preds)
 
@@ -1022,7 +1008,6 @@ class FinetuningAnalytics:
             common_wrong_idxs = sorted(common_wrong_idxs_set)
             for idx in common_wrong_idxs:
                 samples = []
-                common_wrong_pred = {}
                 for wrong_preds in wrong_preds_list:
                     sample = [s for s in wrong_preds if s.get("idx") == idx]
                     samples.append(sample[0])
@@ -1033,10 +1018,10 @@ class FinetuningAnalytics:
                     "pred": [p["pred"] for p in samples],
                 }
 
-                if common_wrong_pred and len(common_wrong_preds) < 10:
+                if len(common_wrong_preds) < 10:
                     common_wrong_preds.append(common_wrong_pred)
 
-            idx_start += 256
+            idx_start += batch_size
 
         return common_wrong_preds
 
@@ -1081,13 +1066,14 @@ class FinetuningAnalytics:
         """Display image grid with label, img, prediction."""
         fig, axes = plt.subplots(nrows=2, ncols=5, figsize=(8, 4))
         for idx, ax in enumerate(axes.flatten()):
+            ax.axis("off")
+            if idx >= len(sample_preds):
+                continue
             label, img, pred = (
                 sample_preds[idx]["label"],
                 sample_preds[idx]["img"],
                 sample_preds[idx]["pred"],
             )
-
-            ax.axis("off")
             img = self.unnormalize(img)
             ax.imshow(img, cmap="gray")
 
@@ -1179,7 +1165,7 @@ class FinetuningAnalytics:
 
     def confusion_matrix_plot(self, experiment: str) -> None:
         """
-        Shows the Confusion Matrix fro the given experiment.
+        Shows the Confusion Matrix from the given experiment.
 
         Args:
             experiment: Name of the experiment, e.g. fine-tune classifier
@@ -1192,7 +1178,7 @@ class FinetuningAnalytics:
 
         cm = confusion_matrix(y_true, y_pred)
 
-        # Calculate the digit-wise percentages of correct predition
+        # Calculate the digit-wise percentages of correct prediction
         display(Markdown(f"*% correct prediction for **{experiment}**:*"))
         total = cm.sum(1)
         correct = cm.diagonal()
@@ -1278,7 +1264,7 @@ class FinetuningAnalytics:
 
     def get_loss_accuracy(
         self, metrics: dict[str, float]
-    ) -> tuple[np.ndarray, np.ndarray, int]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
         Splits the metrics dictionary into training loss and validation accuracy.
 
